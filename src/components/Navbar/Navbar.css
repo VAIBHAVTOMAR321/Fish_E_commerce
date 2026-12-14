@@ -328,7 +328,7 @@
   .nav-leaders { gap: 4px; }
   .nav-leader-card { padding: 2px; }
   .nav-leader-card img { width: 28px; height: 28px; }
-  .nav-login { display: none; }
+  .nav-login { min-height: 38px; }
   .nav-cart { min-height: 34px; gap: 4px; padding: 0 7px; font-size: 9px;
   margin-top: 12px; 
   }

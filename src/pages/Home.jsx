@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import MarketplaceFishCard from "../components/MarketplaceFishCard";
 import { categories as fishCategories } from "../data/products.js";
-import { getDeliveries, getListings, getUsers } from "../utils/store";
+import { getCart, getDeliveries, getListings, getUsers } from "../utils/store";
 import "../pages/home.css";
 
 const heroSlides = [
@@ -119,12 +119,13 @@ const shoppingSteps = [
   },
 ];
 
-function Home({ onLogin, onRegister, onAddToCart, cart }) {
+function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
   const [activeSlide, setActiveSlide] = useState(0);
-  const listings = getListings();
-  const deliveries = getDeliveries();
-  const users = getUsers();
-  const cartListingCount = cart.length;
+  const listings = getListings() || [];
+  const deliveries = getDeliveries() || [];
+  const users = getUsers() || [];
+  const cartItems = Array.isArray(cart) ? cart : getCart();
+  const cartListingCount = Array.isArray(cartItems) ? cartItems.length : 0;
   const visibleListings = listings.filter(
     (listing) =>
       Number(listing.qty) > 0 &&
@@ -295,7 +296,7 @@ function Home({ onLogin, onRegister, onAddToCart, cart }) {
                   key={listing.id}
                   listing={listing}
                   onAddToCart={onAddToCart}
-                  cartQuantity={cart.find((item) => item.listingId === listing.id)?.quantity || 0}
+                  cartQuantity={cartItems.find((item) => item.listingId === listing.id)?.quantity || 0}
                 />
               ))}
             </div>

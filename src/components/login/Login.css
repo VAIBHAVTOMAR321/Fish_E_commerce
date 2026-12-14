@@ -1,0 +1,218 @@
+.login-modal-panel {
+  width: min(640px, 100%);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.login-roles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.login-roles legend {
+  margin-bottom: 9px;
+  color: #47636b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.login-role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.login-role-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 28px 11px 11px;
+  border: 1px solid #dce8e8;
+  border-radius: 10px;
+  color: #193c49;
+  background: #fbfdfd;
+  text-align: left;
+  cursor: pointer;
+}
+
+.login-role-card:hover {
+  border-color: #087f7a;
+}
+
+.login-role-card.is-active {
+  border-color: #087f7a;
+  background: #eef8f6;
+  box-shadow: 0 0 0 1px #087f7a inset;
+}
+
+.login-role-card:focus-visible {
+  outline: 3px solid #a8d1b4;
+  outline-offset: 2px;
+}
+
+.login-role-card:last-child {
+  grid-column: span 2;
+}
+
+.login-role-icon {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 9px;
+  color: #087f7a;
+  background: #e5f7f3;
+}
+
+.login-role-card.is-active .login-role-icon {
+  color: #fff;
+  background: #087f7a;
+}
+
+.login-role-copy {
+  min-width: 0;
+}
+
+.login-role-copy strong {
+  display: block;
+  font: 800 12px Manrope, sans-serif;
+  color: #123b47;
+}
+
+.login-role-copy strong small {
+  font-size: 10px;
+  font-weight: 700;
+  color: #54877e;
+}
+
+.login-role-copy > span {
+  display: block;
+  margin-top: 2px;
+  color: #708b89;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.login-role-check {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #087f7a;
+}
+
+.login-field > span:first-child {
+  display: block;
+  margin-bottom: 5px;
+  color: #47636b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #dce8e8;
+  border-radius: 8px;
+  color: #82949a;
+  background: #fbfdfd;
+}
+
+.login-input:focus-within {
+  border-color: #087f7a;
+  box-shadow: 0 0 0 3px #087f7a26;
+}
+
+.login-input input,
+.login-input select {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #193c49;
+  background: transparent;
+  font-size: 12px;
+}
+
+.login-password-toggle {
+  display: grid;
+  flex: 0 0 auto;
+  padding: 4px;
+  border: 0;
+  color: #708b89;
+  background: transparent;
+  cursor: pointer;
+}
+
+.login-password-toggle:hover {
+  color: #087f7a;
+}
+
+.login-error {
+  margin: 0;
+  padding: 10px 11px;
+  border-radius: 8px;
+  color: #8a3324;
+  background: #fdf0ec;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.login-submit {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #087f7a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: #086c67;
+}
+
+.login-demo {
+  min-height: 34px;
+  border: 1px dashed #9fc4bd;
+  border-radius: 8px;
+  color: #087f7a;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.login-demo:hover {
+  border-color: #087f7a;
+  background: #eef8f6;
+}
+
+@media (max-width: 560px) {
+  .login-role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login-role-card:last-child {
+    grid-column: auto;
+  }
+}
