@@ -18,7 +18,7 @@ export default function Login({ initialRole = "farmer" }) {
   );
 
   return (
-    <div className="login-form">
+    <form className="login-form" onSubmit={(event) => event.preventDefault()}>
       <label className="login-field" htmlFor="login-role">
         <span>Login as</span>
         <div className="login-input">
@@ -64,6 +64,9 @@ export default function Login({ initialRole = "farmer" }) {
           />
         </div>
       </label>
-    </div>
+      <button className="login-submit" type="submit">
+        Sign in
+      </button>
+    </form>
   );
 }
