@@ -36,6 +36,7 @@ import Reports from "./pages/Reports";
 import Payments from "./pages/Payments";
 import Orders from "./pages/Orders";
 import ContactRequests from "./pages/ContactRequests";
+import AdminDashBoard from "./admin_login/AdminDashBoard";
 
 
 function App() {
@@ -114,6 +115,8 @@ function AppContent() {
         <Route path="/product/:slug" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
 
+        {/* Admin Dashboard */}
+        <Route path="/AdminDashBoard" element={<AdminDashBoard />} />
 
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>
@@ -126,6 +129,7 @@ function AppContent() {
           <Route path="reports" element={<Reports />} />
           <Route path="orders" element={<Orders />} />
           <Route path="contact-requests" element={<ContactRequests />} />
+      
         </Route>
 
 

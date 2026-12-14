@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Container, Card, Button, Row, Col, Alert } from "react-bootstrap";
-import axios from "axios";
 
-import "../../assets/css/dashboard.css";
-import DashBoardHeader from "./DashBoardHeader";
-import LeftNav from "./LeftNav";
-import { useAuth } from "../context/AuthContext";
+
+import "../assets/css/adminleftnav.css";
+
 import { useNavigate } from "react-router-dom";
+import AdminHeader from "./AdminHeader";
+import AdminLeftNav from "./AdminLeftNav";
 
 const AdminDashBoard = () => {
-  const { logout, auth } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -44,7 +43,7 @@ const AdminDashBoard = () => {
     <>
       <div className="dashboard-container">
         {/* Left Sidebar */}
-        <LeftNav
+        <AdminLeftNav
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           isMobile={isMobile}
@@ -53,7 +52,7 @@ const AdminDashBoard = () => {
 
         {/* Main Content */}
         <div className="main-content">
-          <DashBoardHeader toggleSidebar={toggleSidebar} />
+          <AdminHeader toggleSidebar={toggleSidebar} />
 
           <Container fluid className="dashboard-body dashboard-main-container">
             <h1 className="page-title">Dashboard</h1>

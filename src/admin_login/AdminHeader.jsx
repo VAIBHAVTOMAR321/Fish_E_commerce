@@ -28,12 +28,8 @@ function AdminHeader({ toggleSidebar, searchTerm, setSearchTerm }) {
   const navigate = useNavigate();
 
 
-  // Get user photo URL
-  const { logout } = useAuth();
- 
 const handleLogout = () => {
-    logout();
-    navigate("/Login", { replace: true });
+    navigate("/", { replace: true });
   };
   return (
     <header className="dashboard-header">

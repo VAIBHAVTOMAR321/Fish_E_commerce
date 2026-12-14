@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { LockKeyhole, Phone, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
 
 const roles = [
@@ -12,12 +13,18 @@ const roles = [
 ];
 
 export default function Login({ initialRole = "farmer-vendor" }) {
+  const navigate = useNavigate();
   const [role, setRole] = useState(
     roles.some((item) => item.value === initialRole) ? initialRole : "farmer-vendor",
   );
 
+  const submitLogin = (event) => {
+    event.preventDefault();
+    navigate("/AdminDashBoard");
+  };
+
   return (
-    <form className="login-form" onSubmit={(event) => event.preventDefault()}>
+    <form className="login-form" onSubmit={submitLogin}>
       <label className="login-field" htmlFor="login-role">
         <span>Login as</span>
         <div className="login-input">
@@ -47,6 +54,7 @@ export default function Login({ initialRole = "farmer-vendor" }) {
             inputMode="tel"
             autoComplete="tel"
             placeholder="Enter your phone number"
+            required
           />
         </div>
       </label>
@@ -60,6 +68,7 @@ export default function Login({ initialRole = "farmer-vendor" }) {
             type="password"
             autoComplete="current-password"
             placeholder="Enter your password"
+            required
           />
         </div>
       </label>
