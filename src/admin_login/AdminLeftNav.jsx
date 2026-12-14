@@ -36,7 +36,6 @@ import {  useNavigate } from "react-router-dom"; // Add useNavigate import
 
 
 
-
 const AdminLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet }) => {
     const navigate = useNavigate();
 

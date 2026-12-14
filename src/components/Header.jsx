@@ -20,6 +20,7 @@ function Header() {
           >
             <span className="navbar-toggler-icon" />
           </button>
+          
           <div className="collapse navbar-collapse" id="mainNavigation">
             <div className="navbar-nav mx-auto">
               <NavLink className="nav-link" to="/">Home</NavLink>

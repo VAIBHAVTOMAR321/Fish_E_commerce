@@ -12,6 +12,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./styles/global.css";
 
+
 // Public Pages
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -37,6 +38,9 @@ import Payments from "./pages/Payments";
 import Orders from "./pages/Orders";
 import ContactRequests from "./pages/ContactRequests";
 import AdminDashBoard from "./admin_login/AdminDashBoard";
+import FarmarDashBoard from "./farmer_login/FarmarDashBoard";
+import InventoryDashBoard from "./Inventory_manager/InventoryDashBoard";
+import FishBuyerDashBoard from "./fish_buyer/FishBuyerDashBoard";
 
 
 function App() {
@@ -73,7 +77,9 @@ function AppContent() {
     "/app/reports",
     "/app/orders",
     "/app/contact-requests",
-    "/AdminDashBoard"
+    "/AdminDashBoard",
+    "/InventoryDashBoard",
+    "/FishBuyerDashBoard"
   ]);
 
 
@@ -88,7 +94,9 @@ function AppContent() {
     "/app/reports",
     "/app/orders",
     "/app/contact-requests",
-    "/AdminDashBoard"
+    "/AdminDashBoard",
+    "/InventoryDashBoard",
+    "/FishBuyerDashBoard"
   ]);
 
 
@@ -117,6 +125,10 @@ function AppContent() {
 
         {/* Admin Dashboard */}
         <Route path="/AdminDashBoard" element={<AdminDashBoard />} />
+        <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
+        <Route path="/InventoryDashBoard" element={<InventoryDashBoard />} />
+        <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
+        <Route path="/FishBuyerDashBoard" element={<FishBuyerDashBoard />} />
 
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>
