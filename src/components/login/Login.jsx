@@ -3,18 +3,17 @@ import { LockKeyhole, Phone, UserRound } from "lucide-react";
 import "./Login.css";
 
 const roles = [
-  { value: "farmer", label: "Farmer" },
+  { value: "farmer-vendor", label: "Farmer & Vendor" },
   { value: "inventory", label: "Inventory Manager (Warehouse)" },
   { value: "district-admin", label: "District Admin" },
   { value: "delivery", label: "Delivery" },
-  { value: "vendor", label: "Vendor" },
   { value: "admin", label: "Admin (Overall Access)" },
   { value: "buyer", label: "Fish Buyer" },
 ];
 
-export default function Login({ initialRole = "farmer" }) {
+export default function Login({ initialRole = "farmer-vendor" }) {
   const [role, setRole] = useState(
-    roles.some((item) => item.value === initialRole) ? initialRole : "farmer",
+    roles.some((item) => item.value === initialRole) ? initialRole : "farmer-vendor",
   );
 
   return (

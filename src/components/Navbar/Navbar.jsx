@@ -10,12 +10,12 @@ import MinisterImg from "../../assets/images/minister.jpg";
 export default function Navbar({ onRegister, cartCount = 0 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [loginRole, setLoginRole] = useState("farmer");
+  const [loginRole, setLoginRole] = useState("farmer-vendor");
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
   const closeMenu = () => setIsOpen(false);
 
-  const openLogin = (role = "farmer") => {
+  const openLogin = (role = "farmer-vendor") => {
     setLoginRole(role);
     setLoginOpen(true);
     closeMenu();
@@ -85,12 +85,12 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
             <NavLink className="nav-link" to="/" onClick={closeMenu}>Home</NavLink>
             <NavLink className="nav-link" to="/shop" onClick={closeMenu}>Shop all</NavLink>
             <NavLink className="nav-link" to="/categories" onClick={closeMenu}>Categories</NavLink>
-            <button className="nav-link" type="button" onClick={() => (onRegister ? onRegister() : openLogin("vendor"))}>
+            <button className="nav-link" type="button" onClick={() => (onRegister ? onRegister() : openLogin("farmer-vendor"))}>
               Farmer &amp; vendor
             </button>
             <Link className="nav-link" to="/#marketplace-process" onClick={closeMenu}>How it works</Link>
             <NavLink className="nav-link" to="/about" onClick={closeMenu}>About department</NavLink>
-            <button className="nav-link track-nav-link" type="button" onClick={() => openLogin("farmer")}>
+            <button className="nav-link track-nav-link" type="button" onClick={() => openLogin("farmer-vendor")}>
               Track order <ArrowUpRight size={13} />
             </button>
             <NavLink className="nav-link nav-contact-mobile" to="/contact" onClick={closeMenu}>Contact</NavLink>
@@ -109,8 +109,8 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
               <button type="submit">Search</button>
             </form>
             <div className="nav-menu-actions">
-              <button className="nav-login" type="button" onClick={() => openLogin("farmer")}>
-                Dashboard login
+              <button className="nav-login" type="button" onClick={() => openLogin("farmer-vendor")}>
+                Dashboard
               </button>
               <Link className="nav-cart" to="/cart" onClick={closeMenu} aria-label={`Shopping cart, ${cartCount} kilograms`}>
                 <ShoppingCart size={16} /> Basket {cartCount ? <span>{cartCount} kg</span> : ""}
