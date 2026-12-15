@@ -45,7 +45,7 @@ import FishBuyerDashBoard from "./fish_buyer/FishBuyerDashBoard";
 
 function App() {
   return (
-    <Router basename="/fisheriesdemo">
+    <Router>
       <AppContent />
     </Router>
   );
@@ -78,6 +78,7 @@ function AppContent() {
     "/app/orders",
     "/app/contact-requests",
     "/AdminDashBoard",
+    "/FarmarDashBoard",
     "/InventoryDashBoard",
     "/FishBuyerDashBoard"
   ]);
@@ -95,6 +96,7 @@ function AppContent() {
     "/app/orders",
     "/app/contact-requests",
     "/AdminDashBoard",
+    "/FarmarDashBoard",
     "/InventoryDashBoard",
     "/FishBuyerDashBoard"
   ]);
@@ -127,7 +129,6 @@ function AppContent() {
         <Route path="/AdminDashBoard" element={<AdminDashBoard />} />
         <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
         <Route path="/InventoryDashBoard" element={<InventoryDashBoard />} />
-        <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
         <Route path="/FishBuyerDashBoard" element={<FishBuyerDashBoard />} />
 
         {/* Dashboard Routes */}

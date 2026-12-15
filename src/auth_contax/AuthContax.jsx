@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useContext } from 'react';
 import { apiUrl, getCsrfToken } from '../api';
 
 export const AuthContext = createContext(null);
@@ -8,34 +8,29 @@ const LOGOUT_API = apiUrl('logout/');
 
 let refreshRequest = null;
 
-const clearLegacyAuthData = () => {
-  localStorage.removeItem('user');
-  localStorage.removeItem('token');
-  localStorage.removeItem('refreshToken');
-  document.cookie = 'token=; path=/; max-age=0; SameSite=Lax';
-  document.cookie = 'refreshToken=; path=/; max-age=0; SameSite=Lax';
-  document.cookie = 'user=; path=/; max-age=0; SameSite=Lax';
+const buildHeaders = () => {
+  return {
+    Accept: 'application/json',
+    'X-CSRFToken': getCsrfToken(),
+  };
+};
+
+const getStoredUser = () => {
+  try {
+    return (
+      JSON.parse(localStorage.getItem('user')) ||
+      JSON.parse(localStorage.getItem('authUser')) ||
+      null
+    );
+  } catch {
+    return null;
+  }
 };
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  const buildHeaders = useCallback((headers, accessToken) => {
-    const requestHeaders = new Headers(headers);
-    const csrfToken = getCsrfToken();
-
-    if (accessToken) {
-      requestHeaders.set('Authorization', `Bearer ${accessToken}`);
-    }
-    if (csrfToken && !requestHeaders.has('X-CSRFToken')) {
-      requestHeaders.set('X-CSRFToken', csrfToken);
-    }
-
-    return requestHeaders;
-  }, []);
 
   const refreshSession = useCallback(async () => {
     if (!refreshRequest) {
@@ -43,36 +38,19 @@ export const AuthProvider = ({ children }) => {
         const response = await fetch(REFRESH_TOKEN_API, {
           method: 'POST',
           credentials: 'include',
-          headers: buildHeaders({ Accept: 'application/json' }, null),
+          headers: buildHeaders(),
         });
         const data = await response.json().catch(() => ({}));
 
-        if (
-          !response.ok ||
-          data.success === false ||
-          data.status === 'error' ||
-          data.error
-        ) {
+        if (!response.ok || data.success === false || data.error) {
           setUser(null);
-          setToken(null);
           setIsAuthenticated(false);
-          return { authenticated: false, accessToken: null };
+          return false;
         }
 
-        const payload = data.data && typeof data.data === 'object'
-          ? data.data
-          : data;
-        const accessToken =
-          payload.access_token || payload.access || payload.token || null;
-        const refreshedUser = payload.user || null;
-
-        setToken(accessToken);
-        if (refreshedUser) {
-          setUser(refreshedUser);
-        }
+        setUser(getStoredUser());
         setIsAuthenticated(true);
-
-        return { authenticated: true, accessToken };
+        return true;
       })();
     }
 
@@ -84,37 +62,14 @@ export const AuthProvider = ({ children }) => {
         refreshRequest = null;
       }
     }
-  }, [buildHeaders]);
+  }, []);
 
-  const refreshAccessToken = useCallback(async () => {
-    const result = await refreshSession();
-    return result.accessToken;
-  }, [refreshSession]);
-
-  const authenticatedFetch = useCallback(async (input, init = {}) => {
-    const sendRequest = (accessToken) => fetch(input, {
-      ...init,
-      credentials: 'include',
-      headers: buildHeaders(init.headers, accessToken),
-    });
-
-    const response = await sendRequest(token);
-    if (response.status !== 401) {
-      return response;
+  const login = useCallback((userData) => {
+    if (userData) {
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('authUser', JSON.stringify(userData));
     }
-
-    const refreshedSession = await refreshSession();
-    if (!refreshedSession.authenticated) {
-      return response;
-    }
-
-    return sendRequest(refreshedSession.accessToken);
-  }, [buildHeaders, refreshSession, token]);
-
-  const login = useCallback((userData, accessToken) => {
-    clearLegacyAuthData();
     setUser(userData || null);
-    setToken(accessToken || null);
     setIsAuthenticated(true);
   }, []);
 
@@ -123,34 +78,29 @@ export const AuthProvider = ({ children }) => {
       const response = await fetch(LOGOUT_API, {
         method: 'POST',
         credentials: 'include',
-        headers: buildHeaders({ Accept: 'application/json' }, token),
+        headers: buildHeaders(),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
-      if (
-        !response.ok ||
-        data.success === false ||
-        data.status === 'error' ||
-        data.error
-      ) {
+      if (!response.ok || data.success === false || data.error) {
         console.error(
-          data.message || data.detail || `Logout API returned ${response.status}.`
+          data.message || data.detail || data.error || `Logout API returned ${response.status}.`
         );
       }
       return data;
     } catch (error) {
       console.error('Logout API error:', error);
+      return null;
     } finally {
       setUser(null);
-      setToken(null);
       setIsAuthenticated(false);
-      clearLegacyAuthData();
+      localStorage.removeItem('user');
+      localStorage.removeItem('authUser');
     }
-  }, [buildHeaders, token]);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    clearLegacyAuthData();
 
     refreshSession()
       .catch((error) => {
@@ -173,8 +123,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated,
     login,
     logout,
-    refreshAccessToken,
-    authenticatedFetch,
+    refreshSession,
   };
 
   return (
@@ -185,7 +134,7 @@ export const AuthProvider = ({ children }) => {
 };
 
 export const useAuth = () => {
-  const context = React.useContext(AuthContext);
+  const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }

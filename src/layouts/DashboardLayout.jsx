@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import "./DashboardLayout.css";
 import LogoImage from "../components/LogoImage.jsx";
+import { useAuth } from "../auth_contax/AuthContax.jsx";
 const links = [
   ["Overview", "/app", LayoutDashboard],
   ["Fish listings", "/app/listings", Fish],
@@ -33,8 +34,16 @@ const links = [
   ["Orders", "/app/orders", ClipboardList],
   ["Contact requests", "/app/contact-requests", MessageSquareText],
 ];
-export default function DashboardLayout({ user, onLogout, onRoleChange }) {
+export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp, onRoleChange }) {
   const nav = useNavigate();
+  const auth = useAuth();
+  const user = userProp || auth.user || { name: "User", role: "farmer", roleLabel: "Farmer" };
+  const onLogout =
+    onLogoutProp ||
+    (async () => {
+      await auth.logout();
+      nav("/");
+    });
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const supplierRoles = ["farmer", "hatchery", "dam", "contractor"];

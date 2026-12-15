@@ -191,6 +191,11 @@
   background: #086c67;
 }
 
+.login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .login-demo {
   min-height: 34px;
   border: 1px dashed #9fc4bd;

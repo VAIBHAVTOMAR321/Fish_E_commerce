@@ -10,12 +10,12 @@ import MinisterImg from "../../assets/images/minister.jpg";
 export default function Navbar({ onRegister, cartCount = 0 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [loginRole, setLoginRole] = useState("farmer-vendor");
+  const [loginRole, setLoginRole] = useState("farmer");
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
   const closeMenu = () => setIsOpen(false);
 
-  const openLogin = (role = "farmer-vendor") => {
+  const openLogin = (role = "farmer") => {
     setLoginRole(role);
     setLoginOpen(true);
     closeMenu();
@@ -85,12 +85,12 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
             <NavLink className="nav-link" to="/" onClick={closeMenu}>Home</NavLink>
             <NavLink className="nav-link" to="/shop" onClick={closeMenu}>Shop all</NavLink>
             <NavLink className="nav-link" to="/categories" onClick={closeMenu}>Categories</NavLink>
-            <button className="nav-link" type="button" onClick={() => (onRegister ? onRegister() : openLogin("farmer-vendor"))}>
+            <button className="nav-link" type="button" onClick={() => (onRegister ? onRegister() : openLogin("farmer"))}>
               Farmer &amp; vendor
             </button>
             <Link className="nav-link" to="/#marketplace-process" onClick={closeMenu}>How it works</Link>
             <NavLink className="nav-link" to="/about" onClick={closeMenu}>About department</NavLink>
-            <button className="nav-link track-nav-link" type="button" onClick={() => openLogin("farmer-vendor")}>
+            <button className="nav-link track-nav-link" type="button" onClick={() => openLogin("farmer")}>
               Track order <ArrowUpRight size={13} />
             </button>
             <NavLink className="nav-link nav-contact-mobile" to="/contact" onClick={closeMenu}>Contact</NavLink>
@@ -109,7 +109,7 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
               <button type="submit">Search</button>
             </form>
             <div className="nav-menu-actions">
-              <button className="nav-login" type="button" onClick={() => openLogin("farmer-vendor")}>
+              <button className="nav-login" type="button" onClick={() => openLogin("farmer")}>
                 Dashboard
               </button>
               <Link className="nav-cart" to="/cart" onClick={closeMenu} aria-label={`Shopping cart, ${cartCount} kilograms`}>
@@ -125,7 +125,7 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
           className="login-modal-panel"
           onClose={() => setLoginOpen(false)}
         >
-          <Login initialRole={loginRole} />
+          <Login initialRole={loginRole} onSuccess={() => setLoginOpen(false)} />
         </Modal>
       )}
     </>
