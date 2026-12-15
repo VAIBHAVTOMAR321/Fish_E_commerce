@@ -1,6 +1,8 @@
+import axios from "axios";
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api"
+  "/fisheriesecommerce/fisheriesecommerce_bakend/api"
 ).replace(/\/+$/, "");
 
 export const CSRF_TOKEN = "Qlov9t6OyUVgmD6P4Wwi23KU9cNegAXi";
@@ -20,3 +22,61 @@ export const getCookie = (name) => {
 };
 
 export const getCsrfToken = () => getCookie("csrftoken") || CSRF_TOKEN;
+
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  headers: {
+    Accept: "application/json",
+  },
+});
+
+let refreshRequest = null;
+
+export const refreshSession = () => {
+  if (!refreshRequest) {
+    refreshRequest = apiClient
+      .post("refresh-token/", null, { _skipRefresh: true })
+      .finally(() => {
+        refreshRequest = null;
+      });
+  }
+
+  return refreshRequest;
+};
+
+apiClient.interceptors.request.use((config) => {
+  const csrfToken = getCsrfToken();
+  if (csrfToken && config.method && !["get", "head", "options"].includes(config.method.toLowerCase())) {
+    config.headers["X-CSRFToken"] = csrfToken;
+  }
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    const isRefreshRequest = originalRequest?._skipRefresh;
+    const isLoginRequest = originalRequest?.url?.replace(/^\/+/, "") === "login/";
+
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      isRefreshRequest ||
+      isLoginRequest
+    ) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      await refreshSession();
+      return apiClient(originalRequest);
+    } catch {
+      return Promise.reject(error);
+    }
+  },
+);

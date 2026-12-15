@@ -1,11 +1,9 @@
 import React, { useContext, useState } from "react";
 import { LockKeyhole, Phone, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { apiUrl, getCsrfToken } from "../../api";
+import { apiClient } from "../../api";
 import { AuthContext } from "../../auth_contax/AuthContax.jsx";
 import "./Login.css";
-
-const LOGIN_API = apiUrl("login/");
 
 // Role values must match the backend `role` field exactly.
 const roles = [
@@ -57,28 +55,20 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(LOGIN_API, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": getCsrfToken(),
-        },
-        body: JSON.stringify({
-          email_or_phone: emailOrPhone.trim(),
-          password,
-          role,
-        }),
+      const response = await apiClient.post("login/", {
+        email_or_phone: emailOrPhone.trim(),
+        password,
+        role,
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data = response.data || {};
 
-      if (!response.ok || data.success === false) {
+      if (data.success === false) {
         setError(
           data.message ||
             data.detail ||
             data.error ||
-            `Login failed (${response.status}). Please check your details and try again.`,
+            "Login failed. Please check your details and try again.",
         );
         return;
       }
@@ -98,7 +88,13 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
       if (onSuccess) onSuccess(user);
       navigate(ROLE_REDIRECTS[returnedRole] || "/");
     } catch (loginError) {
-      setError("Unable to connect to the server. Please try again.");
+      const data = loginError.response?.data;
+      setError(
+        data?.message ||
+          data?.detail ||
+          data?.error ||
+          "Unable to connect to the server. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
