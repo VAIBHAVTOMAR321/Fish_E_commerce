@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { LockKeyhole, Phone, UserRound } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Phone, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiClient } from "../../api";
 import { AuthContext } from "../../auth_contax/AuthContax.jsx";
@@ -44,6 +44,7 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
   });
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -145,7 +146,7 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
           <input
             id="login-password"
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
@@ -153,6 +154,21 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
             disabled={isSubmitting}
             required
           />
+          <button
+            type="button"
+            className="login-password-toggle"
+            onClick={() => setShowPassword((visible) => !visible)}
+            disabled={isSubmitting}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? (
+              <EyeOff size={16} aria-hidden="true" />
+            ) : (
+              <Eye size={16} aria-hidden="true" />
+            )}
+          </button>
         </div>
       </label>
       {error && (
