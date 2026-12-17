@@ -22,6 +22,40 @@
   margin-bottom: 0;
 }
 
+.fish-stock-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.fish-stock-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 110px;
+  padding: 1.25rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+}
+
+.fish-stock-summary-card span {
+  color: #475467;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.fish-stock-summary-card strong {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  color: #101828;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
 .farmer-table-alert {
   margin-bottom: 1rem;
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 
 import "../../assets/css/adminleftnav.css";
@@ -41,6 +41,24 @@ const FarmerFishStock = () => {
   const [formData, setFormData] = useState(initialForm);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewStock, setViewStock] = useState(null);
+
+  const stockSummary = useMemo(() => {
+    const totalQuantity = fishStockList.reduce(
+      (total, stock) => total + (Number(stock.fish_quan) || 0),
+      0
+    );
+    const totalWeight = fishStockList.reduce(
+      (total, stock) => total + (Number(stock.fish_weight) || 0),
+      0
+    );
+
+    return {
+      farmers: farmersList.length,
+      entries: fishStockList.length,
+      quantity: totalQuantity,
+      weight: totalWeight,
+    };
+  }, [farmersList, fishStockList]);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -230,6 +248,37 @@ const FarmerFishStock = () => {
           <div className="dashboard-body dashboard-main-container">
             <div className="farmer-page-header">
               <h1 className="page-title">Farmers Fish Stock</h1>
+            </div>
+
+            <div className="fish-stock-summary">
+              <div className="fish-stock-summary-card">
+                <span>Total Farmers</span>
+                <strong>
+                  {loading ? <Spinner animation="border" size="sm" /> : stockSummary.farmers}
+                </strong>
+              </div>
+              <div className="fish-stock-summary-card">
+                <span>Stock Entries</span>
+                <strong>
+                  {loading ? <Spinner animation="border" size="sm" /> : stockSummary.entries}
+                </strong>
+              </div>
+              <div className="fish-stock-summary-card">
+                <span>Total Fish Quantity</span>
+                <strong>
+                  {loading ? <Spinner animation="border" size="sm" /> : stockSummary.quantity}
+                </strong>
+              </div>
+              <div className="fish-stock-summary-card">
+                <span>Total Stock Weight</span>
+                <strong>
+                  {loading ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    `${stockSummary.weight.toFixed(2)} kg`
+                  )}
+                </strong>
+              </div>
             </div>
 
             {error && (
