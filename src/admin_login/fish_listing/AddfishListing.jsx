@@ -97,21 +97,33 @@ const AddFishListing = () => {
       });
       const responseData = response.data;
 
-      if (responseData?.status !== true) {
-        throw new Error(
-          responseData?.message || "Unable to fetch fish listings."
-        );
+      let listings;
+
+      if (Array.isArray(responseData)) {
+        listings = responseData;
+      } else {
+        if (responseData?.status !== true) {
+          throw new Error(
+            responseData?.message || "Unable to fetch fish listings."
+          );
+        }
+
+        const data = responseData?.data;
+
+        listings = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.results)
+          ? data.results
+          : Array.isArray(data?.data)
+          ? data.data
+          : null;
       }
 
-      const data = responseData?.data;
-
-      const listings = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.results)
-        ? data.results
-        : Array.isArray(data?.data)
-        ? data.data
-        : [];
+      if (!Array.isArray(listings)) {
+        throw new Error(
+          responseData?.message || "Invalid fish listings API response."
+        );
+      }
 
       setFishListings(listings);
     } catch (err) {
@@ -165,6 +177,7 @@ const AddFishListing = () => {
     const hasImage = formData.fish_image instanceof File;
 
     const payload = {
+      ...(editId !== null ? { id: editId } : {}),
       fish_name: formData.fish_name.trim(),
       water_type: formData.water_type,
       grade: formData.grade,
@@ -202,21 +215,32 @@ const AddFishListing = () => {
 
     try {
       const { body, isMultipart } = preparePayload();
-      const targetUrl = editId ? `${FISH_API_URL}${editId}/` : FISH_API_URL;
-      const method = editId ? "PUT" : "POST";
+      let responseData;
 
-      const headers = isMultipart
-        ? { Accept: "application/json" }
-        : {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          };
-
-      const responseData = await requestFishApi(targetUrl, {
-        method,
-        headers,
-        body,
-      });
+      if (editId) {
+        const response = await apiClient.put(FISH_API_URL, body, {
+          withCredentials: true,
+          headers: isMultipart
+            ? { Accept: "application/json" }
+            : {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+        });
+        responseData = response.data;
+      } else {
+        responseData = await requestFishApi(FISH_API_URL, {
+          method: "POST",
+          headers: isMultipart
+            ? { Accept: "application/json" }
+            : {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+          body,
+          credentials: "include",
+        });
+      }
 
       if (responseData?.status !== true) {
         throw new Error(
@@ -238,7 +262,9 @@ const AddFishListing = () => {
       console.error("Save Fish Listing Error:", err);
 
       setError(
-        err.data?.message || err.message || "Unable to save fish listing."
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to save fish listing."
       );
     } finally {
       setSaving(false);
@@ -306,14 +332,11 @@ const AddFishListing = () => {
     setSuccess("");
 
     try {
-      const responseData = await requestFishApi(FISH_API_URL, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ fish_ids: selectedIds }),
+      const response = await apiClient.delete(FISH_API_URL, {
+        data: { fish_ids: selectedIds },
+        withCredentials: true,
       });
+      const responseData = response.data;
 
       if (responseData?.status !== true) {
         throw new Error(
@@ -331,7 +354,9 @@ const AddFishListing = () => {
       console.error("Delete Fish Listings Error:", err);
 
       setError(
-        err.data?.message || err.message || "Unable to delete fish listings."
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to delete fish listings."
       );
     } finally {
       setDeleting(false);
