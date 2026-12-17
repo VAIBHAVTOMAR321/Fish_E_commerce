@@ -7,7 +7,7 @@ import "../../css/FarmerDetails.css";
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
 import Modal from "../../components/Modal/Modal";
-import { useAuth } from "../../auth_contax/AuthContax.jsx";
+import { apiClient } from "../../api";
 
 const FISH_API_URL = "fish-listings/";
 
@@ -23,7 +23,6 @@ const initialForm = {
 };
 
 const AddFishListing = () => {
-  const { apiClient } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);

@@ -80,6 +80,12 @@ const menuItems = [
       path: "/FarmerFishStock",
       active: true,
     },
+    {
+      icon: <FaTachometerAlt />,
+      label: "Home Details",
+      path: "/HomeDetails",
+      active: true,
+    },
 
 
 
