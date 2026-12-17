@@ -9,8 +9,7 @@ import AdminHeader from "../AdminHeader";
 import Modal from "../../components/Modal/Modal";
 import { useAuth } from "../../auth_contax/AuthContax.jsx";
 
-const FISH_API_URL =
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
+const FISH_API_URL = "fish-listings/";
 
 const initialForm = {
   fish_name: "",
@@ -22,29 +21,6 @@ const initialForm = {
   is_active: true,
   fish_image: null,
 };
-
-// Helper to parse JSON safely and throw meaningful errors on non-2xx responses
-async function requestFishApi(url, options = {}) {
-  const response = await fetch(url, options);
-  let data = null;
-
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const error = new Error(
-      data?.message || `Request failed with status ${response.status}`
-    );
-    error.status = response.status;
-    error.data = data;
-    throw error;
-  }
-
-  return data;
-}
 
 const AddFishListing = () => {
   const { apiClient } = useAuth();
@@ -229,17 +205,16 @@ const AddFishListing = () => {
         });
         responseData = response.data;
       } else {
-        responseData = await requestFishApi(FISH_API_URL, {
-          method: "POST",
+        const response = await apiClient.post(FISH_API_URL, body, {
+          withCredentials: true,
           headers: isMultipart
             ? { Accept: "application/json" }
             : {
                 "Content-Type": "application/json",
                 Accept: "application/json",
               },
-          body,
-          credentials: "include",
         });
+        responseData = response.data;
       }
 
       if (responseData?.status !== true) {
