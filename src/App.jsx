@@ -45,6 +45,7 @@ import FarmerDetails from "./admin_login/FarmerDetails";
 import AddFishListing from "./admin_login/fish_listing/AddfishListing";
 import InventoryFarmerStock from "./Inventory_manager/InventoryFarmerStock";
 import InventoryFarmers from "./Inventory_manager/InventoryFarmers";
+import InventoryOrders from "./Inventory_manager/InventoryOrders";
 
 
 function App() {
@@ -88,7 +89,8 @@ function AppContent() {
     "/FarmerDetails",
     "/AddfishListing",
     "/InventoryFarmers",
-    "/InventoryFarmerStock"
+    "/InventoryFarmerStock",
+    "/InventoryOrders"
   ]);
 
 
@@ -110,7 +112,8 @@ function AppContent() {
     "/FarmerDetails",
     "/AddfishListing",
     "/InventoryFarmers",
-    "/InventoryFarmerStock"
+    "/InventoryFarmerStock",
+    "/InventoryOrders"
   ]);
 
 
@@ -146,6 +149,7 @@ function AppContent() {
         <Route path="/AddFishListing" element={<AddFishListing />} />
         <Route path="/InventoryFarmers" element={<InventoryFarmers />} />
         <Route path="/InventoryFarmerStock" element={<InventoryFarmerStock />} />
+        <Route path="/InventoryOrders" element={<InventoryOrders />} />
 
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>
