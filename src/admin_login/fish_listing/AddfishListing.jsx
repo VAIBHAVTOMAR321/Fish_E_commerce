@@ -11,6 +11,34 @@ import DetailsModal from "../../components/Modal/DetailsModal";
 import { apiClient } from "../../api";
 
 const FISH_API_URL = "fish-listings/";
+const FISH_MEDIA_BASE_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media";
+
+const getFishImageUrl = (value) => {
+  if (!value) return "";
+
+  const imagePath = String(value).trim();
+
+  if (/^https?:\/\//i.test(imagePath)) {
+    return imagePath;
+  }
+
+  const cleanPath = imagePath.replace(/^\/+/, "");
+
+  if (cleanPath.includes("/media/")) {
+    return `https://mahadevaaya.com/${cleanPath}`;
+  }
+
+  if (cleanPath.startsWith("media/")) {
+    return `${FISH_MEDIA_BASE_URL}/${cleanPath.replace(/^media\/+/, "")}`;
+  }
+
+  if (cleanPath.startsWith("fish_listings/")) {
+    return `${FISH_MEDIA_BASE_URL}/${cleanPath}`;
+  }
+
+  return `${FISH_MEDIA_BASE_URL}/fish_listings/${cleanPath}`;
+};
 
 const initialForm = {
   fish_name: "",
@@ -564,7 +592,24 @@ const AddFishListing = () => {
                 title="Fish Listing Details"
                 onClose={() => setViewFish(null)}
                 details={[
-                  { label: "ID", value: viewFish.id },
+                  {
+                    label: "Fish Image",
+                    value: getFishImageUrl(viewFish.fish_image) ? (
+                      <img
+                        src={getFishImageUrl(viewFish.fish_image)}
+                        alt={viewFish.fish_name || "Fish listing"}
+                        style={{
+                          width: "100%",
+                          maxWidth: "320px",
+                          maxHeight: "220px",
+                          objectFit: "contain",
+                          borderRadius: "8px",
+                        }}
+                      />
+                    ) : (
+                      "-"
+                    ),
+                  },
                   { label: "Fish Name", value: viewFish.fish_name },
                   { label: "Water Type", value: viewFish.water_type },
                   { label: "Grade", value: viewFish.grade },
@@ -646,7 +691,6 @@ const AddFishListing = () => {
                           aria-label="Select all fish listings"
                         />
                       </th>
-                      <th>ID</th>
                       <th>Fish Name</th>
                       <th>Water Type</th>
                       <th>Grade</th>
@@ -674,7 +718,6 @@ const AddFishListing = () => {
                             />
                           </td>
 
-                          <td>{fish.id ?? "-"}</td>
                           <td>{fish.fish_name ?? "-"}</td>
                           <td>{fish.water_type ?? "-"}</td>
                           <td>{fish.grade ?? "-"}</td>
@@ -720,7 +763,7 @@ const AddFishListing = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="13" className="farmer-empty">
+                        <td colSpan="12" className="farmer-empty">
                           No fish listings found.
                         </td>
                       </tr>
