@@ -23,7 +23,7 @@ import axios from "axios";
 
 
 // 1. Accept searchTerm and setSearchTerm as props
-function AdminHeader({ toggleSidebar, roleTheme = "admin", roleLabel = "Overall Admin" }) {
+function AdminHeader({ toggleSidebar, roleTheme = "admin", roleLabel = "Technical Panel" }) {
  
   const navigate = useNavigate();
 

@@ -131,7 +131,7 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
             <button className="mobile-nav-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((open) => !open)}>
               <Menu size={19} />
             </button>
-            <span>{user.roleLabel || (user.role === "delivery" ? "Delivery Operations" : user.role === "district-admin" ? "District Admin" : user.role === "admin" ? "Overall Admin" : user.role === "inventory" ? "Inventory Manager" : user.role === "fish-buyer" || user.role === "buyer" ? "Fish Buyer" : "Workspace")}</span>
+            <span>{user.roleLabel || (user.role === "delivery" ? "Delivery Operations" : user.role === "district-admin" ? "District Admin" : user.role === "admin" ? "Technical Panel " : user.role === "inventory" ? "Inventory Manager" : user.role === "fish-buyer" || user.role === "buyer" ? "Fish Buyer" : "Workspace")}</span>
             <b>/</b> Dashboard
           </div>
           <div className="top-actions">

@@ -22,8 +22,8 @@ const AdminLeftNav = ({
   setSidebarOpen,
   isMobile,
   isTablet,
-  roleTheme = "admin",
-  roleLabel = "Overall Admin",
+  roleTheme = "Admin",
+  roleLabel = "Technical Panel",
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -82,7 +82,7 @@ const AdminLeftNav = ({
     <>
       {/* Desktop Sidebar */}
       <div
-        className={`sidebar role-sidebar role-${roleTheme} ${
+        className={`sidebar role-sidebar-admin role-${roleTheme} ${
           sidebarOpen ? "sidebar-open" : "sidebar-closed"
         }`}
       >

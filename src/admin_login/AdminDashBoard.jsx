@@ -15,7 +15,7 @@ const AdminDashBoard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const roleTheme = user?.role === "district-admin" ? "district" : "admin";
-  const roleLabel = user?.role === "district-admin" ? "District Admin" : "Overall Admin";
+  const roleLabel = user?.role === "district-admin" ? "District Admin" : "Technical Panel";
 
   const [farmers, setFarmers] = useState([]);
   const [farmersLoading, setFarmersLoading] = useState(false);

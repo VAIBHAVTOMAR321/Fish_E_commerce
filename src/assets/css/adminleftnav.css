@@ -212,18 +212,18 @@
     background: rgba(255, 255, 255, 0.1);
 }
 
-.sidebar.role-sidebar, .mobile-sidebar.role-sidebar { background: var(--role-primary); }
-.sidebar.role-sidebar .nav-item:hover, .mobile-sidebar.role-sidebar .nav-item:hover { background: var(--role-hover); }
-.sidebar.role-sidebar .submenu-container, .mobile-sidebar.role-sidebar .submenu-container { background: var(--role-submenu); }
+.sidebar.role-sidebar-admin, .mobile-sidebar.role-sidebar-admin { background-color:#26384f; }
+.sidebar.role-sidebar-admin .nav-item:hover, .mobile-sidebar.role-sidebar-admin .nav-item:hover { background: var(--role-hover); }
+.sidebar.role-sidebar-admin .submenu-container, .mobile-sidebar.role-sidebar-admin .submenu-container { background: var(--role-submenu); }
 .dashboard-header.role-header { box-shadow: 0 2px 10px rgba(20,35,50,.16); }
 .role-header .sidebar-toggle, .role-header .user-profile-btn { color: #fff; background: rgba(255,255,255,.12); }
 .role-header .sidebar-toggle:hover, .role-header .user-profile-btn:hover { color: #fff; background: rgba(255,255,255,.22); }
 .role-header-title { margin: 0; color: #000; font-size: 1rem; font-weight: 650; }
 .role-header-subtitle { display: block; margin-top: 2px; color: rgba(255,255,255,.72); font-size: .72rem; }
 .role-brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 10px; border-radius: 10px; background: rgba(255,255,255,.15); font-size: 1rem; }
-.role-sidebar .logo { font-size: 1.05rem; line-height: 1.3; }
-.role-sidebar .nav-item { min-height: 44px; }
-.role-sidebar .submenu-item { min-height: 38px; }
+.role-sidebar-admin .logo { font-size: 1.05rem; line-height: 1.3; }
+.role-sidebar-admin .nav-item { min-height: 44px; }
+.role-sidebar-admin .submenu-item { min-height: 38px; }
 .sidebar-closed .role-logo-text { display: none; }
 .role-header .dropdown-toggle::after { color: rgba(255,255,255,.8); }
 
