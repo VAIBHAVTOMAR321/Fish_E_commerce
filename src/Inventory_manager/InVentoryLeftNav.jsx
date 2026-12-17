@@ -59,7 +59,18 @@ const menuItems = [
       path: "/FarmarDashBoard",
       active: true,
     },
-
+    {
+      icon: <FaTachometerAlt />,
+      label: "Inventory Farmers",
+      path: "/InventoryFarmers",
+      active: true,
+    },
+    {
+      icon: <FaTachometerAlt />,
+      label: "Farmers Stocks",
+      path: "/InventoryFarmerStock",
+      active: true,
+    },
 
 
   
