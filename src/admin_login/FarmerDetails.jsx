@@ -35,6 +35,10 @@ const FarmerDetails = () => {
   const [farmersError, setFarmersError] = useState("");
   const [viewFarmer, setViewFarmer] = useState(null);
 
+  const approvedFarmersCount = farmers.filter(
+    (farmer) => String(farmer.status || "").toLowerCase() === "approved"
+  ).length;
+
   // Fetch Farmers API
   const fetchFarmers = useCallback(async () => {
     setFarmersLoading(true);
@@ -141,7 +145,29 @@ const FarmerDetails = () => {
           
             </div>
 
-           
+            <div className="fish-stock-summary">
+              <div className="fish-stock-summary-card">
+                <span>Total Farmers</span>
+                <strong>
+                  {farmersLoading ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    farmers.length
+                  )}
+                </strong>
+              </div>
+
+              <div className="fish-stock-summary-card">
+                <span>Approved Farmers</span>
+                <strong>
+                  {farmersLoading ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    approvedFarmersCount
+                  )}
+                </strong>
+              </div>
+            </div>
 
             {/* Error Message */}
             {farmersError && (
