@@ -20,7 +20,9 @@ import {
 } from "react-icons/fa";
 import axios from "axios";
 import "../assets/css/adminleftnav.css";
-import { Link } from "react-router-dom";
+import "../assets/css/admin-overall-leftnav.css";
+import "../assets/css/district-admin-leftnav.css";
+import { Link, useLocation } from "react-router-dom";
 import {
   FaInfoCircle,
   FaEdit,
@@ -36,8 +38,9 @@ import {  useNavigate } from "react-router-dom"; // Add useNavigate import
 
 
 
-const AdminLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet }) => {
+const AdminLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet, roleTheme = "admin", roleLabel = "Overall Admin" }) => {
     const navigate = useNavigate();
+    const { pathname } = useLocation();
 
 
  // Add logout handler function
@@ -60,15 +63,15 @@ const menuItems = [
       active: true,
     },
      {
-      icon: <FaTachometerAlt />,
+      icon: <FaUsers />,
       label: "Farmer Details",
       path: "/FarmerDetails",
       active: true,
     },
     {
-      icon: <FaTachometerAlt />,
-      label: " Add & Manage Fish Listings",
-      path: "/AddfishListing",
+      icon: <FaImages />,
+      label: "Fish Listings",
+      path: "/AddFishListing",
       active: true,
     },
 
@@ -97,12 +100,12 @@ const menuItems = [
     <>
       {/* Desktop Sidebar */}
       <div
-        className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
+        className={`sidebar role-sidebar role-${roleTheme} ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
       >
         <div className="sidebar-header">
           <div className="logo-container">
             <div className="logo">
-             Admin Panel
+             <span className="role-brand-mark"><FaBuilding /></span><span className="role-logo-text">{roleLabel}</span>
               {/* <span className="logo-text"><img src={BRLogo} alt="text"></img></span> */}
             </div>
           </div>
@@ -119,7 +122,7 @@ const menuItems = [
       {/* If submenu exists */}
       {item.submenu ? (
         <Nav.Link
-          className={`nav-item ${item.active ? "active" : ""}`}
+          className={`nav-item ${pathname === item.path ? "active" : ""}`}
           onClick={() => toggleSubmenu(index)}
         >
           <span className="nav-icon">{item.icon}</span>
@@ -131,7 +134,7 @@ const menuItems = [
       ) : (
         <Link
           to={item.path}
-          className={`nav-item nav-link ${item.active ? "active" : ""}`}
+          className={`nav-item nav-link ${pathname === item.path ? "active" : ""}`}
           onClick={() => setSidebarOpen(false)}
         >
           <span className="nav-icon">{item.icon}</span>
@@ -179,14 +182,14 @@ const menuItems = [
   <Offcanvas
   show={(isMobile || isTablet) && sidebarOpen}
   onHide={() => setSidebarOpen(false)}
-  className="mobile-sidebar"
+  className={`mobile-sidebar role-sidebar role-${roleTheme}`}
   placement="start"
   backdrop={true}
   scroll={false}
   enforceFocus={false} //  ADD THIS LINE — fixes close button focus issue
 >
   <Offcanvas.Header closeButton className="br-offcanvas-header">
-    <Offcanvas.Title className="br-off-title">Menu</Offcanvas.Title>
+    <Offcanvas.Title className="br-off-title">{roleLabel}</Offcanvas.Title>
   </Offcanvas.Header>
 
   <Offcanvas.Body className="br-offcanvas">
@@ -195,7 +198,7 @@ const menuItems = [
         <div key={index}>
           {item.submenu ? (
             <Nav.Link
-              className={`nav-item ${item.active ? "active" : ""}`}
+              className={`nav-item ${pathname === item.path ? "active" : ""}`}
               onClick={() => toggleSubmenu(index)}
             >
               <span className="nav-icon">{item.icon}</span>
@@ -207,7 +210,7 @@ const menuItems = [
           ) : (
             <Link
               to={item.path}
-              className={`nav-item nav-link ${item.active ? "active" : ""}`}
+              className={`nav-item nav-link ${pathname === item.path ? "active" : ""}`}
               onClick={() => setSidebarOpen(false)}
             >
               <span className="nav-icon">{item.icon}</span>

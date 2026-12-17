@@ -23,7 +23,7 @@ import axios from "axios";
 
 
 // 1. Accept searchTerm and setSearchTerm as props
-function FishBuyerHeader({ toggleSidebar, searchTerm, setSearchTerm }) {
+function FishBuyerHeader({ toggleSidebar }) {
  
   const navigate = useNavigate();
 
@@ -32,7 +32,7 @@ const handleLogout = () => {
     navigate("/", { replace: true });
   };
   return (
-    <header className="dashboard-header">
+    <header className="dashboard-header role-header role-buyer">
       <Container fluid>
         <Row className="align-items-center">
           <Col xs="auto">
@@ -46,7 +46,8 @@ const handleLogout = () => {
           </Col>
 
           <Col>
-          
+            <h1 className="role-header-title">Fish Buyer Dashboard</h1>
+            <span className="role-header-subtitle">Fish orders and purchases</span>
           </Col>
           <Col xs="auto">
             <div className="header-actions">
@@ -91,7 +92,7 @@ const handleLogout = () => {
                       e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName())}&background=0d6efd&color=fff&size=40`;
                     }}
                   /> */}
-                  <span className="user-name d-none d-md-inline">Admin</span>
+                  <span className="user-name d-none d-md-inline">Fish Buyer</span>
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
                   <Dropdown.Item onClick={handleLogout}>

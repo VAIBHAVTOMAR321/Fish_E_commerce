@@ -45,6 +45,7 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
       nav("/");
     });
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const supplierRoles = ["farmer", "hatchery", "dam", "contractor"];
   useEffect(() => {
@@ -67,7 +68,7 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
   const visibleLinks =
     user.role === "delivery"
       ? links.filter((x) => ["Overview", "Deliveries"].includes(x[0]))
-      : user.role === "buyer"
+      : ["buyer", "fish-buyer"].includes(user.role)
         ? links.filter((x) =>
             ["Overview", "Payments", "Deliveries", "Orders"].includes(x[0]),
           )
@@ -87,7 +88,7 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
           : links;
   return (
     <div className="dash-shell">
-      <aside className="dash-sidebar">
+      <aside className={`dash-sidebar role-${user.role} ${mobileNavOpen ? "mobile-open" : ""}`}>
         <Link className="brand side-brand" to="">
           <span className="brand-mark">
             <LogoImage />
@@ -97,13 +98,13 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
            
           </div>
         </Link>
-        <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-label">{user.role === "delivery" ? "DELIVERY OPERATIONS" : user.role === "district-admin" ? "DISTRICT OFFICE" : user.role === "admin" ? "ADMINISTRATION" : user.role === "inventory" ? "INVENTORY" : user.role === "fish-buyer" || user.role === "buyer" ? "FISH BUYER" : "WORKSPACE"}</div>
         <div className="side-links">
           {visibleLinks.map(([name, path, Icon]) => (
-            <NavLink key={path} end={path === "/app"} to={path}>
+            <NavLink key={path} end={path === "/app"} to={path} onClick={() => setMobileNavOpen(false)}>
               <Icon size={17} />
               {name === "Orders"
-                ? user.role === "buyer"
+                ? ["buyer", "fish-buyer"].includes(user.role)
                   ? "My orders"
                   : supplierRoles.includes(user.role)
                     ? "Customer orders"
@@ -125,10 +126,13 @@ export default function DashboardLayout({ user: userProp, onLogout: onLogoutProp
         </div>
       </aside>
       <main className="dash-main">
-        <header className="dash-topbar">
+        <header className={`dash-topbar role-header role-${user.role}`}>
           <div className="crumb">
-            <span>Workspace</span>
-            <b>/</b> Overview
+            <button className="mobile-nav-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((open) => !open)}>
+              <Menu size={19} />
+            </button>
+            <span>{user.roleLabel || (user.role === "delivery" ? "Delivery Operations" : user.role === "district-admin" ? "District Admin" : user.role === "admin" ? "Overall Admin" : user.role === "inventory" ? "Inventory Manager" : user.role === "fish-buyer" || user.role === "buyer" ? "Fish Buyer" : "Workspace")}</span>
+            <b>/</b> Dashboard
           </div>
           <div className="top-actions">
             <span className="live-dot">● Demo environment</span>

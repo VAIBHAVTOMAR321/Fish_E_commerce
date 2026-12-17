@@ -9,9 +9,13 @@ import "../css/AdminDashboard.css";
 import AdminHeader from "./AdminHeader";
 import AdminLeftNav from "./AdminLeftNav";
 import { apiClient } from "../api";
+import { useAuth } from "../auth_contax/AuthContax.jsx";
 
 const AdminDashBoard = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const roleTheme = user?.role === "district-admin" ? "district" : "admin";
+  const roleLabel = user?.role === "district-admin" ? "District Admin" : "Overall Admin";
 
   const [farmers, setFarmers] = useState([]);
   const [farmersLoading, setFarmersLoading] = useState(false);
@@ -84,9 +88,7 @@ const AdminDashBoard = () => {
     fetchFarmers();
   }, [fetchFarmers]);
 
-  const toggleSidebar = () => {
-    setSidebarOpen((prev) => !prev);
-  };
+  const toggleSidebar = () => setSidebarOpen((open) => !open);
 
   return (
     <div className="dashboard-container">
@@ -97,13 +99,15 @@ const AdminDashBoard = () => {
         setSidebarOpen={setSidebarOpen}
         isMobile={isMobile}
         isTablet={isTablet}
+        roleTheme={roleTheme}
+        roleLabel={roleLabel}
       />
 
       {/* Main Content */}
       <div className="main-content">
 
         {/* Header */}
-        <AdminHeader toggleSidebar={toggleSidebar} />
+        <AdminHeader toggleSidebar={toggleSidebar} roleTheme={roleTheme} roleLabel={roleLabel} />
 
         {/* Scrollable Dashboard Content */}
         <main className="dashboard-scroll-content">

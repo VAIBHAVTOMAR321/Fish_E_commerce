@@ -32,7 +32,7 @@ const DeliveryDashBoard = () => {
     return () => window.removeEventListener("resize", checkDevice);
   }, []);
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  const toggleSidebar = () => setSidebarOpen((open) => !open);
 
 
 
