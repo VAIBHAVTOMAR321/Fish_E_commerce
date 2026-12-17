@@ -53,6 +53,21 @@ const getRows = (p) =>
         ? p
         : [];
 
+const normalizePriceKey = (value) =>
+  String(value ?? "")
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/\s+/g, " ");
+const fishTypeKeys = (fish) =>
+  [fish?.fish_type, fish?.fish_size, fish?.size, fish?.fish_code]
+    .flatMap((value) => {
+      const normalized = normalizePriceKey(value);
+      return normalized
+        ? [normalized, ...normalized.split("/").map((part) => part.trim()).filter(Boolean)]
+        : [];
+    })
+    .filter(Boolean);
+
 export default function InventoryFarmerStock() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -60,6 +75,8 @@ export default function InventoryFarmerStock() {
   const [farmers, setFarmers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pricesError, setPricesError] = useState("");
+  const [fishPrices, setFishPrices] = useState([]);
   const [search, setSearch] = useState("");
   const [block, setBlock] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -80,10 +97,16 @@ export default function InventoryFarmerStock() {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient.get("farmers-fish-stock/", {
-        headers: { Accept: "application/json" },
-      });
-      const json = response.data;
+      const [stockResult, pricesResult] = await Promise.allSettled([
+        apiClient.get("farmers-fish-stock/", {
+          headers: { Accept: "application/json" },
+        }),
+        apiClient.get("today-fish-prices/", {
+          headers: { Accept: "application/json" },
+        }),
+      ]);
+      if (stockResult.status === "rejected") throw stockResult.reason;
+      const json = stockResult.value.data;
       if (json?.status === false || json?.data?.status === false)
         throw new Error(
           json?.message ||
@@ -99,6 +122,17 @@ export default function InventoryFarmerStock() {
       setSelected((old) =>
         old ? rows.find((x) => x.id === old.id) || null : null,
       );
+      if (pricesResult.status === "fulfilled") {
+        setFishPrices(getRows(pricesResult.value.data));
+        setPricesError("");
+      } else {
+        setFishPrices([]);
+        setPricesError(
+          pricesResult.reason?.response?.data?.message ||
+            pricesResult.reason?.response?.data?.detail ||
+            "Today's fish prices could not be loaded.",
+        );
+      }
     } catch (e) {
       setError(
         e.response?.data?.message ||
@@ -145,6 +179,16 @@ export default function InventoryFarmerStock() {
   const totalQuantity = stockAll.reduce((a, s) => a + n(s.fish_quan), 0);
   const totalWeight = stockAll.reduce((a, s) => a + n(s.fish_weight), 0);
   const stocks = selected?.fish_stock || [];
+  const getBasePrice = (stock) => {
+    const stockName = normalizePriceKey(stock?.fish_name);
+    const stockTypes = new Set(fishTypeKeys(stock));
+    if (!stockName || !stockTypes.size) return null;
+    const priceRow = fishPrices.find((price) => {
+      if (normalizePriceKey(price?.fish_name) !== stockName) return false;
+      return fishTypeKeys(price).some((type) => stockTypes.has(type));
+    });
+    return priceRow?.base_price_perkg ?? null;
+  };
   const toggleSidebar = () => setSidebarOpen((v) => !v);
 
   return (
@@ -460,6 +504,11 @@ export default function InventoryFarmerStock() {
                           {stocks.length} entries
                         </Badge>
                       </div>
+                      {pricesError && (
+                        <Alert variant="warning" className="py-2 small">
+                          {pricesError} Base prices will appear when the price list is available.
+                        </Alert>
+                      )}
                       {stocks.length ? (
                         <div className="ifs-stock-wrap">
                           <Table
@@ -471,6 +520,7 @@ export default function InventoryFarmerStock() {
                                 <th>S.no</th>
                                 <th>Fish Name</th>
                                 <th>Fish Type</th>
+                                <th>Base Price / kg</th>
                                 <th>Quantity</th>
                                 <th>Weight</th>
                                 <th>Entry Date</th>
@@ -488,6 +538,11 @@ export default function InventoryFarmerStock() {
                                     <Badge className="ifs-type">
                                       {s.fish_type || "—"}
                                     </Badge>
+                                  </td>
+                                  <td className="ifs-num">
+                                    {getBasePrice(s) == null
+                                      ? "—"
+                                      : `₹${fmt(getBasePrice(s))}`}
                                   </td>
                                   <td className="ifs-num">
                                     {fmt(s.fish_quan)}
