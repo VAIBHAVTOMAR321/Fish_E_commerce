@@ -1,0 +1,250 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { Alert, Spinner } from "react-bootstrap";
+
+import "../assets/css/adminleftnav.css";
+import "../css/FarmerDetails.css";
+
+import AdminHeader from "./AdminHeader";
+import AdminLeftNav from "./AdminLeftNav";
+import { apiClient } from "../api";
+
+// Date formatting
+const formatDate = (value) => {
+  if (!value) return "-";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+};
+
+const FarmerDetails = () => {
+  // Sidebar states
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+
+  // Farmer API states
+  const [farmers, setFarmers] = useState([]);
+  const [farmersLoading, setFarmersLoading] = useState(false);
+  const [farmersError, setFarmersError] = useState("");
+
+  // Fetch Farmers API
+  const fetchFarmers = useCallback(async () => {
+    setFarmersLoading(true);
+    setFarmersError("");
+
+    try {
+      const response = await apiClient.get("fisheries/farmers/", {
+        withCredentials: true,
+      });
+
+      const responseData = response.data;
+
+      // Extract farmer records from API response
+      const farmerData = responseData?.data?.data;
+
+      // Validate API response
+      if (
+        responseData?.status !== true ||
+        responseData?.data?.status !== true ||
+        !Array.isArray(farmerData)
+      ) {
+        throw new Error(
+          responseData?.message || "Invalid farmers API response"
+        );
+      }
+
+      setFarmers(farmerData);
+
+    } catch (error) {
+      console.error("Fetch Farmers Error:", error);
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to fetch farmer details.";
+
+      setFarmers([]);
+      setFarmersError(message);
+
+    } finally {
+      setFarmersLoading(false);
+    }
+  }, []);
+
+  // Responsive Sidebar
+  useEffect(() => {
+    const checkDevice = () => {
+      const width = window.innerWidth;
+
+      setIsMobile(width < 768);
+      setIsTablet(width >= 768 && width < 1024);
+      setSidebarOpen(width >= 1024);
+    };
+
+    checkDevice();
+
+    window.addEventListener("resize", checkDevice);
+
+    return () => {
+      window.removeEventListener("resize", checkDevice);
+    };
+  }, []);
+
+  // Fetch API on component mount
+  useEffect(() => {
+    fetchFarmers();
+  }, [fetchFarmers]);
+
+  // Toggle Sidebar
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => !prev);
+  };
+
+  return (
+    <div className="dashboard-container">
+
+      {/* Left Sidebar */}
+      <AdminLeftNav
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        isMobile={isMobile}
+        isTablet={isTablet}
+      />
+
+      {/* Main Content */}
+      <div className="main-content farmer-main-content">
+
+        {/* Header */}
+        <AdminHeader toggleSidebar={toggleSidebar} />
+
+        {/* Scrollable Dashboard Content */}
+        <main className="farmer-dashboard-scroll">
+
+          <div className="dashboard-body dashboard-main-container">
+
+            {/* Page Heading */}
+            <div className="farmer-page-header">
+              <div>
+                <h1 className="page-title">Farmer Details</h1>
+
+              
+              </div>
+
+          
+            </div>
+
+           
+
+            {/* Error Message */}
+            {farmersError && (
+              <Alert variant="danger" className="farmer-table-alert">
+                {farmersError}
+              </Alert>
+            )}
+
+            {/* Loading */}
+            {farmersLoading ? (
+              <div className="farmer-loading" role="status">
+                <Spinner animation="border" size="sm" />
+                <span>Loading farmer details...</span>
+              </div>
+            ) : (
+
+              /* Farmer Table */
+              <div className="farmer-table-wrapper">
+
+                <table
+                  className="table farmer-table"
+                  aria-label="Farmer details"
+                >
+
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Farmer Name</th>
+                      <th>Reg No</th>
+                      <th>Mobile</th>
+                      <th>Block</th>
+                      <th>District</th>
+                      <th>Status</th>
+                      <th>FAR ID</th>
+                      <th>Aadhar</th>
+                      <th>Group Name</th>
+                      <th>Group Reg No</th>
+                      <th>Group Members</th>
+                      <th>Address</th>
+                      <th>Remark</th>
+                      <th>Updated By</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {farmers.length > 0 ? (
+
+                      farmers.map((farmer, index) => (
+                        <tr key={farmer.id ?? index}>
+
+                          <td>{farmer.id ?? "-"}</td>
+                          <td>{farmer.farmer_name ?? "-"}</td>
+                          <td>{farmer.reg_no ?? "-"}</td>
+                          <td>{farmer.mobile_num ?? "-"}</td>
+                          <td>{farmer.block ?? "-"}</td>
+                          <td>{farmer.district ?? "-"}</td>
+
+                          <td>
+                            <span
+                              className={`farmer-status farmer-status-${String(
+                                farmer.status || ""
+                              ).toLowerCase()}`}
+                            >
+                              {farmer.status ?? "-"}
+                            </span>
+                          </td>
+
+                          <td>{farmer.far_id ?? "-"}</td>
+                          <td>{farmer.adhar_num ?? "-"}</td>
+                          <td>{farmer.grp_name ?? "-"}</td>
+                          <td>{farmer.grp_reg_no ?? "-"}</td>
+                          <td>{farmer.grp_mem_no ?? "-"}</td>
+                          <td>{farmer.far_address ?? "-"}</td>
+                          <td>{farmer.remark ?? "-"}</td>
+                          <td>{farmer.updated_by ?? "-"}</td>
+
+                        </tr>
+                      ))
+
+                    ) : (
+
+                      <tr>
+                        <td colSpan="15" className="farmer-empty">
+                          No farmer details found.
+                        </td>
+                      </tr>
+
+                    )}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+            )}
+
+          </div>
+
+        </main>
+
+      </div>
+
+    </div>
+  );
+};
+
+export default FarmerDetails;

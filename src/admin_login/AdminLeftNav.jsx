@@ -59,6 +59,12 @@ const menuItems = [
       path: "/AdminDashBoard",
       active: true,
     },
+     {
+      icon: <FaTachometerAlt />,
+      label: "Farmer Details",
+      path: "/FarmerDetails",
+      active: true,
+    },
 
 
 
@@ -90,7 +96,7 @@ const menuItems = [
         <div className="sidebar-header">
           <div className="logo-container">
             <div className="logo">
-             
+             Admin Panel
               {/* <span className="logo-text"><img src={BRLogo} alt="text"></img></span> */}
             </div>
           </div>

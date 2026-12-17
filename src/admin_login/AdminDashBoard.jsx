@@ -1,68 +1,160 @@
-import React, { useState, useEffect } from "react";
-import { Container, Card, Button, Row, Col, Alert } from "react-bootstrap";
 
+import React, { useState, useEffect, useCallback } from "react";
+import { Spinner } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 
 import "../assets/css/adminleftnav.css";
+import "../css/AdminDashboard.css";
 
-import { useNavigate } from "react-router-dom";
 import AdminHeader from "./AdminHeader";
 import AdminLeftNav from "./AdminLeftNav";
+import { apiClient } from "../api";
 
 const AdminDashBoard = () => {
   const navigate = useNavigate();
+
+  const [farmers, setFarmers] = useState([]);
+  const [farmersLoading, setFarmersLoading] = useState(false);
+  const [farmersError, setFarmersError] = useState("");
+
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
-  const [consultationHistory, setConsultationHistory] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  // Check device width
+  // Fetch Farmers API
+  const fetchFarmers = useCallback(async () => {
+    setFarmersLoading(true);
+    setFarmersError("");
+
+    try {
+      const response = await apiClient.get("fisheries/farmers/", {
+        withCredentials: true,
+      });
+
+      const responseData = response.data;
+      const farmerData = responseData?.data?.data;
+
+      if (
+        responseData?.status !== true ||
+        responseData?.data?.status !== true ||
+        !Array.isArray(farmerData)
+      ) {
+        throw new Error(
+          responseData?.message || "Invalid farmers API response"
+        );
+      }
+
+      setFarmers(farmerData);
+    } catch (error) {
+      console.error("Fetch Farmers Error:", error);
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to fetch farmer details.";
+
+      setFarmers([]);
+      setFarmersError(message);
+    } finally {
+      setFarmersLoading(false);
+    }
+  }, []);
+
+  // Responsive Device Handling
   useEffect(() => {
     const checkDevice = () => {
       const width = window.innerWidth;
+
       setIsMobile(width < 768);
       setIsTablet(width >= 768 && width < 1024);
       setSidebarOpen(width >= 1024);
     };
+
     checkDevice();
+
     window.addEventListener("resize", checkDevice);
-    return () => window.removeEventListener("resize", checkDevice);
+
+    return () => {
+      window.removeEventListener("resize", checkDevice);
+    };
   }, []);
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  // Fetch API on Component Mount
+  useEffect(() => {
+    fetchFarmers();
+  }, [fetchFarmers]);
 
-
-
-
-
-
-
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => !prev);
+  };
 
   return (
-    <>
-      <div className="dashboard-container">
-        {/* Left Sidebar */}
-        <AdminLeftNav
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-          isMobile={isMobile}
-          isTablet={isTablet}
-        />
+    <div className="dashboard-container">
 
-        {/* Main Content */}
-        <div className="main-content">
-          <AdminHeader toggleSidebar={toggleSidebar} />
+      {/* Sidebar */}
+      <AdminLeftNav
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        isMobile={isMobile}
+        isTablet={isTablet}
+      />
 
-          <Container fluid className="dashboard-body dashboard-main-container">
+      {/* Main Content */}
+      <div className="main-content">
+
+        {/* Header */}
+        <AdminHeader toggleSidebar={toggleSidebar} />
+
+        {/* Scrollable Dashboard Content */}
+        <main className="dashboard-scroll-content">
+          <div className="dashboard-body dashboard-main-container">
+
             <h1 className="page-title">Dashboard</h1>
-            <p>Welcome to your consultation dashboard!</p>
 
-        
-          </Container>
-        </div>
+            {/* Dashboard Statistics */}
+            <div className="admin-dashboard-stats">
+
+              <button
+                type="button"
+                className="farmer-count-card"
+                onClick={() => navigate("/FarmerDetails")}
+                aria-label="View farmer details"
+              >
+                <span className="farmer-count-card-label">
+                  Total Farmers
+                </span>
+
+                <span className="farmer-count-card-value">
+                  {farmersLoading ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    farmers.length
+                  )}
+                </span>
+
+                <span className="farmer-count-card-link">
+                  View farmer details
+                  <i
+                    className="bi bi-arrow-right"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+            </div>
+
+            {/* API Error */}
+            {farmersError && (
+              <p className="farmer-count-error" role="alert">
+                {farmersError}
+              </p>
+            )}
+
+          </div>
+        </main>
+
       </div>
-    </>
+    </div>
   );
 };
 

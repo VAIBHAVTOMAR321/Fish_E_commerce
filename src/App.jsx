@@ -41,6 +41,7 @@ import AdminDashBoard from "./admin_login/AdminDashBoard";
 import FarmarDashBoard from "./farmer_login/FarmarDashBoard";
 import InventoryDashBoard from "./Inventory_manager/InventoryDashBoard";
 import FishBuyerDashBoard from "./fish_buyer/FishBuyerDashBoard";
+import FarmerDetails from "./admin_login/FarmerDetails";
 
 
 function App() {
@@ -80,7 +81,8 @@ function AppContent() {
     "/AdminDashBoard",
     "/FarmarDashBoard",
     "/InventoryDashBoard",
-    "/FishBuyerDashBoard"
+    "/FishBuyerDashBoard",
+    "/FarmerDetails"
   ]);
 
 
@@ -98,7 +100,8 @@ function AppContent() {
     "/AdminDashBoard",
     "/FarmarDashBoard",
     "/InventoryDashBoard",
-    "/FishBuyerDashBoard"
+    "/FishBuyerDashBoard",
+    "/FarmerDetails"
   ]);
 
 
@@ -130,6 +133,7 @@ function AppContent() {
         <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
         <Route path="/InventoryDashBoard" element={<InventoryDashBoard />} />
         <Route path="/FishBuyerDashBoard" element={<FishBuyerDashBoard />} />
+        <Route path="/FarmerDetails" element={<FarmerDetails />} />
 
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>
@@ -142,7 +146,6 @@ function AppContent() {
           <Route path="reports" element={<Reports />} />
           <Route path="orders" element={<Orders />} />
           <Route path="contact-requests" element={<ContactRequests />} />
-      
         </Route>
 
 
