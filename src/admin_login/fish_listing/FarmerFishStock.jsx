@@ -6,6 +6,8 @@ import "../../css/FarmerDetails.css";
 
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
+import AdminTableToolbar from "../AdminTableToolbar";
+import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
 import { useAuth } from "../../auth_contax/AuthContax.jsx";
@@ -41,6 +43,8 @@ const FarmerFishStock = () => {
   const [formData, setFormData] = useState(initialForm);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewStock, setViewStock] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [fishTypeFilter, setFishTypeFilter] = useState("");
 
   const stockSummary = useMemo(() => {
     const totalQuantity = fishStockList.reduce(
@@ -59,6 +63,43 @@ const FarmerFishStock = () => {
       weight: totalWeight,
     };
   }, [farmersList, fishStockList]);
+
+  const fishTypeOptions = useMemo(
+    () =>
+      [...new Set(fishStockList.map((stock) => stock.fish_type).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b)))
+        .map((type) => ({ value: String(type), label: String(type) })),
+    [fishStockList]
+  );
+
+  const filteredFishStock = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return fishStockList.filter((stock) => {
+      const matchesType =
+        !fishTypeFilter ||
+        String(stock.fish_type || "").toLowerCase() ===
+          fishTypeFilter.toLowerCase();
+
+      if (!matchesType) return false;
+      if (!query) return true;
+
+      return [
+        stock.id,
+        stock.far_id,
+        stock.farmer_name,
+        stock.district,
+        stock.block,
+        stock.fish_name,
+        stock.fish_type,
+        stock.fish_quan,
+        stock.fish_weight,
+        stock.entry_date,
+        stock.created_by,
+        stock.updated_by,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    });
+  }, [fishStockList, searchTerm, fishTypeFilter]);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -246,10 +287,6 @@ const FarmerFishStock = () => {
 
         <main className="farmer-dashboard-scroll">
           <div className="dashboard-body dashboard-main-container">
-            <div className="farmer-page-header">
-              <h1 className="page-title">Farmers Fish Stock</h1>
-            </div>
-
             <div className="fish-stock-summary">
               <div className="fish-stock-summary-card">
                 <span>Total Farmers</span>
@@ -280,6 +317,20 @@ const FarmerFishStock = () => {
                 </strong>
               </div>
             </div>
+
+            <AdminTableToolbar
+              title="Farmers Fish Stock"
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search farmer, fish, district..."
+              filterValue={fishTypeFilter}
+              onFilterChange={setFishTypeFilter}
+              filterLabel="Fish type"
+              filterOptions={fishTypeOptions}
+              resultCount={filteredFishStock.length}
+              totalCount={fishStockList.length}
+              showCount={false}
+            />
 
             {error && (
               <Alert
@@ -484,7 +535,7 @@ const FarmerFishStock = () => {
             {/* Fish Stock Table */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h5 className="mb-0">
-                Fish Stock Entries ({fishStockList.length})
+                Fish Stock Entries ({filteredFishStock.length})
               </h5>
 
               <div className="d-flex gap-2">
@@ -528,8 +579,8 @@ const FarmerFishStock = () => {
                   </thead>
 
                   <tbody>
-                    {fishStockList.length > 0 ? (
-                      fishStockList.map((stock) => (
+                    {filteredFishStock.length > 0 ? (
+                      filteredFishStock.map((stock) => (
                         <tr key={stock.id}>
                           <td>{stock.id ?? "-"}</td>
                           <td>{stock.far_id ?? "-"}</td>
@@ -566,7 +617,9 @@ const FarmerFishStock = () => {
                     ) : (
                       <tr>
                         <td colSpan="13" className="farmer-empty">
-                          No fish stock entries found.
+                          {fishStockList.length > 0
+                            ? "No fish stock entries match your search or filter."
+                            : "No fish stock entries found."}
                         </td>
                       </tr>
                     )}
@@ -574,6 +627,12 @@ const FarmerFishStock = () => {
                 </table>
               </div>
             )}
+
+            <AdminTableFooterCount
+              resultCount={filteredFishStock.length}
+              totalCount={fishStockList.length}
+              loading={loading}
+            />
           </div>
         </main>
       </div>

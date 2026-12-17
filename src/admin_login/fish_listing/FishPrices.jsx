@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 
 import "../../assets/css/adminleftnav.css";
@@ -6,6 +6,8 @@ import "../../css/FarmerDetails.css";
 
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
+import AdminTableToolbar from "../AdminTableToolbar";
+import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
 import { apiClient } from "../../api";
@@ -41,9 +43,45 @@ const FishPrices = () => {
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewPrice, setViewPrice] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [fishSizeFilter, setFishSizeFilter] = useState("");
 
   // Selected price IDs for bulk delete
   const [selectedIds, setSelectedIds] = useState([]);
+
+  const fishSizeOptions = useMemo(
+    () =>
+      [...new Set(fishPricesList.map((price) => price.fish_size).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b)))
+        .map((size) => ({ value: String(size), label: String(size) })),
+    [fishPricesList]
+  );
+
+  const filteredFishPrices = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return fishPricesList.filter((price) => {
+      const matchesSize =
+        !fishSizeFilter ||
+        String(price.fish_size || "").toLowerCase() ===
+          fishSizeFilter.toLowerCase();
+
+      if (!matchesSize) return false;
+      if (!query) return true;
+
+      return [
+        price.id,
+        price.fish_name,
+        price.fish_code,
+        price.fish_size,
+        price.base_price_perkg,
+        price.buyer_price_perkg,
+        price.date,
+        price.created_by,
+        price.updated_by,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    });
+  }, [fishPricesList, searchTerm, fishSizeFilter]);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -271,11 +309,13 @@ const FishPrices = () => {
 
   // Select All Price Rows
   const handleSelectAll = (event) => {
-    if (event.target.checked) {
-      setSelectedIds(fishPricesList.map((item) => item.id));
-    } else {
-      setSelectedIds([]);
-    }
+    const visibleIds = filteredFishPrices.map((item) => item.id);
+
+    setSelectedIds((prev) =>
+      event.target.checked
+        ? [...new Set([...prev, ...visibleIds])]
+        : prev.filter((id) => !visibleIds.includes(id))
+    );
   };
 
   // DELETE: Delete Selected Fish Prices via { "fish_ids": [1, 2, 3] }
@@ -347,21 +387,6 @@ const FishPrices = () => {
 
         <main className="farmer-dashboard-scroll">
           <div className="dashboard-body dashboard-main-container">
-            <div className="farmer-page-header">
-              <h1 className="page-title">Fish Prices</h1>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  resetForm();
-                  setIsFormModalOpen(true);
-                }}
-              >
-                <i className="bi bi-plus-lg me-1" />
-                Add Fish Price
-              </button>
-            </div>
-
             {error && (
               <Alert
                 variant="danger"
@@ -581,41 +606,50 @@ const FishPrices = () => {
             )}
 
             {/* Fish Prices Table */}
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h5 className="mb-0">
-                Fish Prices ({fishPricesList.length}
-                {totalPricesCount !== fishPricesList.length
-                  ? ` of ${totalPricesCount}`
-                  : ""}
-                )
-              </h5>
-
-              <div className="d-flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-outline-primary"
-                  onClick={() => {
-                    fetchFishPrices();
-                    fetchFishSpecies();
-                  }}
-                  disabled={loading}
-                >
-                  <i className="bi bi-arrow-clockwise me-1" />
-                  Refresh
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={handleDelete}
-                  disabled={deleting || selectedIds.length === 0}
-                >
-                  {deleting
-                    ? "Deleting..."
-                    : `Delete Selected (${selectedIds.length})`}
-                </button>
-              </div>
-            </div>
+              <AdminTableToolbar
+                title="Fish Prices"
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search fish name, code, creator..."
+                filterValue={fishSizeFilter}
+                onFilterChange={setFishSizeFilter}
+                filterLabel="Fish size"
+                filterOptions={fishSizeOptions}
+                resultCount={filteredFishPrices.length}
+                totalCount={totalPricesCount}
+                showCount={false}
+                actionLabel="Add Fish Price"
+                onAction={() => {
+                  resetForm();
+                  setIsFormModalOpen(true);
+                }}
+                secondaryActions={
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary"
+                      onClick={() => {
+                        fetchFishPrices();
+                        fetchFishSpecies();
+                      }}
+                      disabled={loading}
+                    >
+                      <i className="bi bi-arrow-clockwise me-1" />
+                      Refresh
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={handleDelete}
+                      disabled={deleting || selectedIds.length === 0}
+                    >
+                      {deleting
+                        ? "Deleting..."
+                        : `Delete Selected (${selectedIds.length})`}
+                    </button>
+                  </>
+                }
+              />
 
             {loading ? (
               <div className="farmer-loading">
@@ -631,8 +665,10 @@ const FishPrices = () => {
                         <input
                           type="checkbox"
                           checked={
-                            fishPricesList.length > 0 &&
-                            selectedIds.length === fishPricesList.length
+                            filteredFishPrices.length > 0 &&
+                            filteredFishPrices.every((price) =>
+                              selectedIds.includes(price.id)
+                            )
                           }
                           onChange={handleSelectAll}
                           aria-label="Select all fish prices"
@@ -654,8 +690,8 @@ const FishPrices = () => {
                   </thead>
 
                   <tbody>
-                    {fishPricesList.length > 0 ? (
-                      fishPricesList.map((priceItem) => (
+                    {filteredFishPrices.length > 0 ? (
+                      filteredFishPrices.map((priceItem) => (
                         <tr key={priceItem.id}>
                           <td>
                             <input
@@ -722,7 +758,9 @@ const FishPrices = () => {
                     ) : (
                       <tr>
                         <td colSpan="13" className="farmer-empty">
-                          No fish prices found.
+                          {fishPricesList.length > 0
+                            ? "No fish prices match your search or filter."
+                            : "No fish prices found."}
                         </td>
                       </tr>
                     )}
@@ -730,6 +768,12 @@ const FishPrices = () => {
                 </table>
               </div>
             )}
+
+            <AdminTableFooterCount
+              resultCount={filteredFishPrices.length}
+              totalCount={totalPricesCount}
+              loading={loading}
+            />
           </div>
         </main>
       </div>

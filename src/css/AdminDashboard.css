@@ -11,9 +11,10 @@
   align-items: flex-start;
   min-height: 150px;
   padding: 1.25rem;
-  border: 1px solid #d0d5dd;
+  border: 1px solid #d8e2ea;
+  border-top: 4px solid #26384f;
   border-radius: 12px;
-  background: #ffffff;
+  background: linear-gradient(145deg, #ffffff 0%, #f3faf8 100%);
   color: #344054;
   text-align: left;
   box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
@@ -24,9 +25,9 @@
 
 .farmer-count-card:hover,
 .farmer-count-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: #1570ef;
-  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.12);
+  transform: translateY(-4px);
+  border-color: #26384f;
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.16);
   outline: none;
 }
 
@@ -41,7 +42,7 @@
   align-items: center;
   min-height: 52px;
   margin: 0.35rem 0;
-  color: #101828;
+  color: #1c2b40;
   font-size: 2.25rem;
   font-weight: 700;
   line-height: 1;
@@ -52,7 +53,7 @@
   align-items: center;
   gap: 0.35rem;
   margin-top: auto;
-  color: #1570ef;
+  color: #26384f;
   font-size: 0.8125rem;
   font-weight: 600;
 }

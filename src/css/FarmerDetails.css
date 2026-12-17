@@ -5,10 +5,11 @@
   font-size: 14px;
 }
 .farmer-page-header h1.page-title {
-  font-size: 20px;
-  font-weight: 600;
+  color: #12372a;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 750;
   margin-bottom: 0.25rem;
-
+  letter-spacing: -0.02em;
 }
 .farmer-page-header {
   display: flex;
@@ -35,10 +36,17 @@
   gap: 0.35rem;
   min-height: 110px;
   padding: 1.25rem;
-  border: 1px solid #d0d5dd;
+  border: 1px solid #26384f;
+  border-top: 4px solid #26384f;
   border-radius: 12px;
-  background: #ffffff;
+  background: linear-gradient(145deg, #ffffff 0%, #f3faf8 100%);
   box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fish-stock-summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.13);
 }
 
 .fish-stock-summary-card span {
@@ -51,7 +59,7 @@
   display: flex;
   align-items: center;
   min-height: 36px;
-  color: #101828;
+  color: #12372a;
   font-size: 1.75rem;
   line-height: 1;
 }
@@ -78,7 +86,7 @@
   overflow-x: scroll;
   overflow-y: auto;
   position: relative;
-  border: 1px solid #e4e7ec;
+  border: 1px solid #dbe5ec;
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
@@ -126,7 +134,7 @@
   top: 0;
   z-index: 5;
   padding: 13px 14px;
-  background: #26384f;
+  background-color: #26384f;
   color: #fff;
   font-weight: 600;
   font-size: 13px;
@@ -151,7 +159,7 @@
 
 /* Hover */
 .farmer-table tbody tr:hover {
-  background-color: #f9fafb;
+  background-color: #edf8f5;
 }
 
 /* Status */

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 
 import "../../assets/css/adminleftnav.css";
@@ -6,6 +6,8 @@ import "../../css/FarmerDetails.css";
 
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
+import AdminTableToolbar from "../AdminTableToolbar";
+import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import { apiClient } from "../../api";
 
@@ -36,6 +38,31 @@ const HomeDetails = () => {
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewStat, setViewStat] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeFilter, setActiveFilter] = useState("");
+
+  const filteredStatistics = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return statisticsList.filter((stat) => {
+      const matchesActive =
+        !activeFilter ||
+        (activeFilter === "active" ? Boolean(stat.is_active) : !stat.is_active);
+
+      if (!matchesActive) return false;
+      if (!query) return true;
+
+      return [
+        stat.id,
+        stat.fish_listings,
+        stat.farmers_partners,
+        stat.species_represented,
+        stat.listed_fish_stock_kg,
+        stat.created_by,
+        stat.updated_by,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    });
+  }, [statisticsList, searchTerm, activeFilter]);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -237,10 +264,22 @@ const HomeDetails = () => {
 
         <main className="farmer-dashboard-scroll">
           <div className="dashboard-body dashboard-main-container">
-            <div className="farmer-page-header">
-              <h1 className="page-title">Homepage Statistics</h1>
-             
-            </div>
+            <AdminTableToolbar
+              title="Homepage Statistics"
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search statistics, creator..."
+              filterValue={activeFilter}
+              onFilterChange={setActiveFilter}
+              filterLabel="Status"
+              filterOptions={[
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
+              resultCount={filteredStatistics.length}
+              totalCount={statisticsList.length}
+              showCount={false}
+            />
 
             {error && (
               <Alert
@@ -466,7 +505,7 @@ const HomeDetails = () => {
             {/* Homepage Statistics Table */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h5 className="mb-0">
-                Homepage Statistics ({statisticsList.length})
+                Homepage Statistics ({filteredStatistics.length})
               </h5>
 
               <div className="d-flex gap-2">
@@ -503,8 +542,8 @@ const HomeDetails = () => {
                   </thead>
 
                   <tbody>
-                    {statisticsList.length > 0 ? (
-                      statisticsList.map((stat, index) => (
+                    {filteredStatistics.length > 0 ? (
+                      filteredStatistics.map((stat, index) => (
                         <tr key={stat.id ?? index}>
                           <td>{stat.id ?? "-"}</td>
                           <td>{stat.fish_listings ?? "-"}</td>
@@ -540,7 +579,9 @@ const HomeDetails = () => {
                     ) : (
                       <tr>
                         <td colSpan="7" className="farmer-empty">
-                          No homepage statistics found.
+                          {statisticsList.length > 0
+                            ? "No homepage statistics match your search or filter."
+                            : "No homepage statistics found."}
                         </td>
                       </tr>
                     )}
@@ -548,6 +589,12 @@ const HomeDetails = () => {
                 </table>
               </div>
             )}
+
+            <AdminTableFooterCount
+              resultCount={filteredStatistics.length}
+              totalCount={statisticsList.length}
+              loading={loading}
+            />
           </div>
         </main>
       </div>

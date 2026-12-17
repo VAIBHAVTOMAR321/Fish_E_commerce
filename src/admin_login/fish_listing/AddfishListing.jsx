@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 
 import "../../assets/css/adminleftnav.css";
@@ -6,6 +6,8 @@ import "../../css/FarmerDetails.css";
 
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
+import AdminTableToolbar from "../AdminTableToolbar";
+import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
 import { apiClient } from "../../api";
@@ -69,9 +71,45 @@ const AddFishListing = () => {
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewFish, setViewFish] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   // Selected fish IDs for bulk delete
   const [selectedIds, setSelectedIds] = useState([]);
+
+  const statusOptions = useMemo(
+    () =>
+      [...new Set(fishListings.map((fish) => fish.status).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b)))
+        .map((status) => ({ value: String(status), label: String(status) })),
+    [fishListings]
+  );
+
+  const filteredFishListings = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return fishListings.filter((fish) => {
+      const matchesStatus =
+        !statusFilter ||
+        String(fish.status || "").toLowerCase() ===
+          statusFilter.toLowerCase();
+
+      if (!matchesStatus) return false;
+      if (!query) return true;
+
+      return [
+        fish.id,
+        fish.fish_name,
+        fish.water_type,
+        fish.grade,
+        fish.price_per_kg,
+        fish.available_quantity_kg,
+        fish.status,
+        fish.created_by,
+        fish.updated_by,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    });
+  }, [fishListings, searchTerm, statusFilter]);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -311,11 +349,13 @@ const AddFishListing = () => {
 
   // Select All Fish
   const handleSelectAll = (event) => {
-    if (event.target.checked) {
-      setSelectedIds(fishListings.map((fish) => fish.id));
-    } else {
-      setSelectedIds([]);
-    }
+    const visibleIds = filteredFishListings.map((fish) => fish.id);
+
+    setSelectedIds((prev) =>
+      event.target.checked
+        ? [...new Set([...prev, ...visibleIds])]
+        : prev.filter((id) => !visibleIds.includes(id))
+    );
   };
 
   // DELETE: Delete Selected Fish Listings via { "fish_ids": [1, 2, 3] }
@@ -386,21 +426,6 @@ const AddFishListing = () => {
 
         <main className="farmer-dashboard-scroll">
           <div className="dashboard-body dashboard-main-container">
-            <div className="farmer-page-header">
-              <h1 className="page-title">Add & Manage Fish Listings</h1>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  resetForm();
-                  setIsFormModalOpen(true);
-                }}
-              >
-                <i className="bi bi-plus-lg me-1" />
-                Add Fish Listing
-              </button>
-            </div>
-
             {error && (
               <Alert
                 variant="danger"
@@ -643,32 +668,38 @@ const AddFishListing = () => {
             )}
 
             {/* Fish Listings Table */}
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h5 className="mb-0">Fish Listings ({fishListings.length})</h5>
-
-              <div className="d-flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-outline-primary"
-                  onClick={fetchFishListings}
-                  disabled={loading}
-                >
-                  <i className="bi bi-arrow-clockwise me-1" />
-                  Refresh
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={handleDelete}
-                  disabled={deleting || selectedIds.length === 0}
-                >
-                  {deleting
-                    ? "Deleting..."
-                    : `Delete Selected (${selectedIds.length})`}
-                </button>
-              </div>
-            </div>
+              <AdminTableToolbar
+                title="Add & Manage Fish Listings"
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search fish name, grade, creator..."
+                filterValue={statusFilter}
+                onFilterChange={setStatusFilter}
+                filterLabel="Status"
+                filterOptions={statusOptions}
+                resultCount={filteredFishListings.length}
+                totalCount={fishListings.length}
+                showCount={false}
+                actionLabel="Add Fish Listing"
+                onAction={() => {
+                  resetForm();
+                  setIsFormModalOpen(true);
+                }}
+                secondaryActions={
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={handleDelete}
+                      disabled={deleting || selectedIds.length === 0}
+                    >
+                      {deleting
+                        ? "Deleting..."
+                        : `Delete Selected (${selectedIds.length})`}
+                    </button>
+                  </>
+                }
+              />
 
             {loading ? (
               <div className="farmer-loading">
@@ -684,8 +715,10 @@ const AddFishListing = () => {
                         <input
                           type="checkbox"
                           checked={
-                            fishListings.length > 0 &&
-                            selectedIds.length === fishListings.length
+                            filteredFishListings.length > 0 &&
+                            filteredFishListings.every((fish) =>
+                              selectedIds.includes(fish.id)
+                            )
                           }
                           onChange={handleSelectAll}
                           aria-label="Select all fish listings"
@@ -706,8 +739,8 @@ const AddFishListing = () => {
                   </thead>
 
                   <tbody>
-                    {fishListings.length > 0 ? (
-                      fishListings.map((fish) => (
+                    {filteredFishListings.length > 0 ? (
+                      filteredFishListings.map((fish) => (
                         <tr key={fish.id}>
                           <td>
                             <input
@@ -764,7 +797,9 @@ const AddFishListing = () => {
                     ) : (
                       <tr>
                         <td colSpan="12" className="farmer-empty">
-                          No fish listings found.
+                          {fishListings.length > 0
+                            ? "No fish listings match your search or filter."
+                            : "No fish listings found."}
                         </td>
                       </tr>
                     )}
@@ -772,6 +807,12 @@ const AddFishListing = () => {
                 </table>
               </div>
             )}
+
+            <AdminTableFooterCount
+              resultCount={filteredFishListings.length}
+              totalCount={fishListings.length}
+              loading={loading}
+            />
           </div>
         </main>
       </div>

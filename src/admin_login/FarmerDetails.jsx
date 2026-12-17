@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 
 import "../assets/css/adminleftnav.css";
@@ -6,6 +6,8 @@ import "../css/FarmerDetails.css";
 
 import AdminHeader from "./AdminHeader";
 import AdminLeftNav from "./AdminLeftNav";
+import AdminTableToolbar from "./AdminTableToolbar";
+import AdminTableFooterCount from "./AdminTableFooterCount";
 import DetailsModal from "../components/Modal/DetailsModal";
 import { apiClient } from "../api";
 
@@ -34,10 +36,52 @@ const FarmerDetails = () => {
   const [farmersLoading, setFarmersLoading] = useState(false);
   const [farmersError, setFarmersError] = useState("");
   const [viewFarmer, setViewFarmer] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const approvedFarmersCount = farmers.filter(
     (farmer) => String(farmer.status || "").toLowerCase() === "approved"
   ).length;
+
+  const statusOptions = useMemo(
+    () =>
+      [...new Set(farmers.map((farmer) => farmer.status).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b)))
+        .map((status) => ({ value: String(status), label: String(status) })),
+    [farmers]
+  );
+
+  const filteredFarmers = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return farmers.filter((farmer) => {
+      const matchesStatus =
+        !statusFilter ||
+        String(farmer.status || "").toLowerCase() ===
+          statusFilter.toLowerCase();
+
+      if (!matchesStatus) return false;
+      if (!query) return true;
+
+      return [
+        farmer.id,
+        farmer.farmer_name,
+        farmer.reg_no,
+        farmer.mobile_num,
+        farmer.block,
+        farmer.district,
+        farmer.status,
+        farmer.far_id,
+        farmer.adhar_num,
+        farmer.grp_name,
+        farmer.grp_reg_no,
+        farmer.grp_mem_no,
+        farmer.far_address,
+        farmer.remark,
+        farmer.updated_by,
+      ].some((value) => String(value ?? "").toLowerCase().includes(query));
+    });
+  }, [farmers, searchTerm, statusFilter]);
 
   // Fetch Farmers API
   const fetchFarmers = useCallback(async () => {
@@ -134,17 +178,6 @@ const FarmerDetails = () => {
 
           <div className="dashboard-body dashboard-main-container">
 
-            {/* Page Heading */}
-            <div className="farmer-page-header">
-              <div>
-                <h1 className="page-title">Farmer Details</h1>
-
-              
-              </div>
-
-          
-            </div>
-
             <div className="fish-stock-summary">
               <div className="fish-stock-summary-card">
                 <span>Total Farmers</span>
@@ -168,6 +201,20 @@ const FarmerDetails = () => {
                 </strong>
               </div>
             </div>
+
+            <AdminTableToolbar
+              title="Farmer Details"
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search farmer name, ID, district..."
+              filterValue={statusFilter}
+              onFilterChange={setStatusFilter}
+              filterLabel="Status"
+              filterOptions={statusOptions}
+              resultCount={filteredFarmers.length}
+              totalCount={farmers.length}
+              showCount={false}
+            />
 
             {/* Error Message */}
             {farmersError && (
@@ -239,9 +286,9 @@ const FarmerDetails = () => {
 
                   <tbody>
 
-                    {farmers.length > 0 ? (
+                    {filteredFarmers.length > 0 ? (
 
-                      farmers.map((farmer, index) => (
+                      filteredFarmers.map((farmer, index) => (
                         <tr key={farmer.id ?? index}>
 
                           <td>{farmer.id ?? "-"}</td>
@@ -287,7 +334,9 @@ const FarmerDetails = () => {
 
                       <tr>
                         <td colSpan="16" className="farmer-empty">
-                          No farmer details found.
+                          {farmers.length > 0
+                            ? "No farmers match your search or filter."
+                            : "No farmer details found."}
                         </td>
                       </tr>
 
@@ -299,6 +348,12 @@ const FarmerDetails = () => {
 
               </div>
             )}
+
+            <AdminTableFooterCount
+              resultCount={filteredFarmers.length}
+              totalCount={farmers.length}
+              loading={farmersLoading}
+            />
 
           </div>
 
