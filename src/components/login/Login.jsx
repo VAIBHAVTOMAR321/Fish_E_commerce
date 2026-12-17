@@ -11,7 +11,7 @@ const roles = [
   { value: "inventory", label: "Inventory Manager (Warehouse)" },
   { value: "district-admin", label: "District Admin" },
   { value: "delivery", label: "Delivery" },
-  { value: "admin", label: "Admin (Overall Access)" },
+  { value: "admin", label: "Technical Login" },
   { value: "fish-buyer", label: "Fish Buyer" },
 ];
 
