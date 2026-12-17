@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Container,
-  Card,
-  Button,
+  Alert,
   Badge,
+  Button,
+  Card,
+  Col,
+  Container,
   Form,
   Row,
-  Col,
   Spinner,
-  Alert,
   Table,
 } from "react-bootstrap";
 import {
@@ -20,9 +20,9 @@ import {
   FaBoxes,
   FaWeightHanging,
   FaMapMarkerAlt,
-  FaPhoneAlt,
   FaIdCard,
   FaLayerGroup,
+  FaShoppingCart,
 } from "react-icons/fa";
 import { apiClient } from "../api";
 import "../assets/css/adminleftnav.css";
@@ -30,9 +30,13 @@ import InVentoryHeader from "./InVentoryHeader";
 import InVentoryLeftNav from "./InVentoryLeftNav";
 import "./InventoryFarmerStock.css";
 
+const FARMER_STOCK_URL = "farmers-fish-stock/";
+const INVENTORY_STOCK_URL = "inventory/fish-stock/";
+const PRICE_URL = "today-fish-prices/";
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const fmt = (v) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n(v));
+
 const date = (v) => {
   if (!v) return "—";
   const d = new Date(v);
@@ -52,34 +56,42 @@ const getRows = (p) =>
       : Array.isArray(p)
         ? p
         : [];
-
-const normalizePriceKey = (value) =>
-  String(value ?? "")
+const norm = (v) =>
+  String(v ?? "")
     .trim()
-    .toLocaleLowerCase()
+    .toLowerCase()
     .replace(/\s+/g, " ");
 const fishTypeKeys = (fish) =>
-  [fish?.fish_type, fish?.fish_size, fish?.size, fish?.fish_code]
-    .flatMap((value) => {
-      const normalized = normalizePriceKey(value);
-      return normalized
-        ? [normalized, ...normalized.split("/").map((part) => part.trim()).filter(Boolean)]
+  [fish?.fish_type, fish?.fish_size, fish?.size, fish?.fish_code].flatMap(
+    (v) => {
+      const x = norm(v);
+      return x
+        ? [
+            x,
+            ...x
+              .split("/")
+              .map((part) => part.trim())
+              .filter(Boolean),
+          ]
         : [];
-    })
-    .filter(Boolean);
+    },
+  );
 
 export default function InventoryFarmerStock() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [farmers, setFarmers] = useState([]);
+  const [inventoryRows, setInventoryRows] = useState([]);
+  const [fishPrices, setFishPrices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [pricesError, setPricesError] = useState("");
-  const [fishPrices, setFishPrices] = useState([]);
+  const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
   const [block, setBlock] = useState("all");
   const [selected, setSelected] = useState(null);
+  const [addQuantities, setAddQuantities] = useState({});
+  const [addingStockId, setAddingStockId] = useState(null);
 
   useEffect(() => {
     const resize = () => {
@@ -97,46 +109,50 @@ export default function InventoryFarmerStock() {
     setLoading(true);
     setError("");
     try {
-      const [stockResult, pricesResult] = await Promise.allSettled([
-        apiClient.get("farmers-fish-stock/", {
+      const [farmerRes, inventoryRes, priceRes] = await Promise.allSettled([
+        apiClient.get(FARMER_STOCK_URL, {
           headers: { Accept: "application/json" },
         }),
-        apiClient.get("today-fish-prices/", {
+        apiClient.get(INVENTORY_STOCK_URL, {
           headers: { Accept: "application/json" },
         }),
+        apiClient.get(PRICE_URL, { headers: { Accept: "application/json" } }),
       ]);
-      if (stockResult.status === "rejected") throw stockResult.reason;
-      const json = stockResult.value.data;
-      if (json?.status === false || json?.data?.status === false)
+      if (farmerRes.status === "rejected") throw farmerRes.reason;
+      const farmerPayload = farmerRes.value.data;
+      if (
+        farmerPayload?.status === false ||
+        farmerPayload?.data?.status === false
+      ) {
         throw new Error(
-          json?.message ||
-            json?.data?.message ||
-            "Unable to load farmer fish stock.",
+          farmerPayload?.message ||
+            farmerPayload?.data?.message ||
+            "Unable to load farmer stock.",
         );
-      // Exclude the password field returned by the upstream service.
-      const rows = getRows(json).map(({ password, ...f }) => ({
+      }
+      const farmersData = getRows(farmerPayload).map(({ password, ...f }) => ({
         ...f,
         fish_stock: Array.isArray(f.fish_stock) ? f.fish_stock : [],
       }));
-      setFarmers(rows);
+      setFarmers(farmersData);
       setSelected((old) =>
-        old ? rows.find((x) => x.id === old.id) || null : null,
+        old ? farmersData.find((f) => f.id === old.id) || null : null,
       );
-      if (pricesResult.status === "fulfilled") {
-        setFishPrices(getRows(pricesResult.value.data));
-        setPricesError("");
+
+      if (inventoryRes.status === "fulfilled") {
+        setInventoryRows(getRows(inventoryRes.value.data));
+      } else {
+        setInventoryRows([]);
+      }
+      if (priceRes.status === "fulfilled") {
+        setFishPrices(getRows(priceRes.value.data));
       } else {
         setFishPrices([]);
-        setPricesError(
-          pricesResult.reason?.response?.data?.message ||
-            pricesResult.reason?.response?.data?.detail ||
-            "Today's fish prices could not be loaded.",
-        );
       }
     } catch (e) {
       setError(
-        e.response?.data?.message ||
-          e.response?.data?.detail ||
+        e?.response?.data?.message ||
+          e?.response?.data?.detail ||
           e.message ||
           "Unable to load farmer fish stock.",
       );
@@ -158,7 +174,7 @@ export default function InventoryFarmerStock() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return farmers.filter((f) => {
-      const text = [
+      const haystack = [
         f.farmer_name,
         f.far_id,
         f.reg_no,
@@ -171,24 +187,96 @@ export default function InventoryFarmerStock() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return (!q || text.includes(q)) && (block === "all" || f.block === block);
+      return (
+        (!q || haystack.includes(q)) && (block === "all" || f.block === block)
+      );
     });
   }, [farmers, search, block]);
 
   const stockAll = farmers.flatMap((f) => f.fish_stock);
-  const totalQuantity = stockAll.reduce((a, s) => a + n(s.fish_quan), 0);
-  const totalWeight = stockAll.reduce((a, s) => a + n(s.fish_weight), 0);
+  const totalQuantity = stockAll.reduce((sum, s) => sum + n(s.fish_quan), 0);
+  const totalWeight = stockAll.reduce((sum, s) => sum + n(s.fish_weight), 0);
   const stocks = selected?.fish_stock || [];
-  const getBasePrice = (stock) => {
-    const stockName = normalizePriceKey(stock?.fish_name);
-    const stockTypes = new Set(fishTypeKeys(stock));
-    if (!stockName || !stockTypes.size) return null;
-    const priceRow = fishPrices.find((price) => {
-      if (normalizePriceKey(price?.fish_name) !== stockName) return false;
-      return fishTypeKeys(price).some((type) => stockTypes.has(type));
-    });
-    return priceRow?.base_price_perkg ?? null;
+
+  const getBasePrice = (fish) => {
+    const name = norm(fish?.fish_name);
+    const types = new Set(fishTypeKeys(fish));
+    const match = fishPrices.find(
+      (p) =>
+        norm(p?.fish_name) === name &&
+        fishTypeKeys(p).some((t) => types.has(t)),
+    );
+    return match?.base_price_perkg ?? match?.purchase_rate_per_kg ?? 0;
   };
+
+  const orderedQuantity = (farmer, fish) =>
+    inventoryRows
+      .filter(
+        (r) =>
+          norm(r.far_id) === norm(farmer.far_id || farmer.reg_no) &&
+          norm(r.fish_name) === norm(fish.fish_name) &&
+          norm(r.fish_type) === norm(fish.fish_type),
+      )
+      .reduce((sum, r) => sum + n(r.quantity_received), 0);
+
+  const addFishToOrder = async (farmer, fish) => {
+    const qty = n(addQuantities[fish.id] ?? 1);
+    const available = Math.max(
+      0,
+      n(fish.fish_quan) - orderedQuantity(farmer, fish),
+    );
+    if (!Number.isInteger(qty) || qty < 1) {
+      setError("Enter a valid whole-number quantity.");
+      return;
+    }
+    if (qty > available) {
+      setError(`Only ${fmt(available)} quantity is available for this fish.`);
+      return;
+    }
+
+    const rate = n(getBasePrice(fish));
+    const unitWeight =
+      n(fish.fish_quan) > 0 ? n(fish.fish_weight) / n(fish.fish_quan) : 0;
+    const weight = unitWeight * qty;
+    const payload = {
+      far_id: farmer.far_id || farmer.reg_no || "",
+      farmer_name: farmer.farmer_name || "",
+      fish_name: fish.fish_name || "",
+      fish_type: fish.fish_type || "",
+      block: farmer.block || "",
+      district: farmer.district || "",
+      quantity_received: qty,
+      weight_received: weight.toFixed(2),
+      purchase_rate_per_kg: rate.toFixed(2),
+      total_amount: (weight * rate).toFixed(2),
+      purchase_date: new Date().toLocaleDateString("en-CA"),
+      remarks: `Received from farmer stock listing ID ${fish.id}`,
+    };
+
+    setAddingStockId(fish.id);
+    setError("");
+    setSuccess("");
+    try {
+      const res = await apiClient.post(INVENTORY_STOCK_URL, payload, {
+        headers: { Accept: "application/json" },
+      });
+      if (res.data?.status === false)
+        throw new Error(res.data.message || "Unable to add fish to cart.");
+      setSuccess(`${fish.fish_name} (${qty}) added to your order cart.`);
+      setAddQuantities((old) => ({ ...old, [fish.id]: 1 }));
+      await load();
+    } catch (e) {
+      setError(
+        e?.response?.data?.message ||
+          e?.response?.data?.detail ||
+          e.message ||
+          "Unable to add fish to cart.",
+      );
+    } finally {
+      setAddingStockId(null);
+    }
+  };
+
   const toggleSidebar = () => setSidebarOpen((v) => !v);
 
   return (
@@ -212,8 +300,8 @@ export default function InventoryFarmerStock() {
                   <span className="ifs-eyebrow">INVENTORY · PROCUREMENT</span>
                   <h1>Farmer Fish Stock</h1>
                   <p>
-                    Review fish stock submitted by farmers for inventory
-                    procurement.
+                    Explore farmer-submitted fish stock and add available
+                    quantities to your order cart.
                   </p>
                 </div>
                 <Button
@@ -233,6 +321,15 @@ export default function InventoryFarmerStock() {
                   {error}
                 </Alert>
               )}
+              {success && (
+                <Alert
+                  variant="success"
+                  dismissible
+                  onClose={() => setSuccess("")}
+                >
+                  {success}
+                </Alert>
+              )}
               <Row className="g-3 ifs-stats">
                 <Col xs={6} xl={3}>
                   <div className="ifs-stat">
@@ -240,7 +337,7 @@ export default function InventoryFarmerStock() {
                       <FaUsers />
                     </span>
                     <div>
-                      <small>Total Farmers Updated Stock</small>
+                      <small>Farmers</small>
                       <strong>{farmers.length}</strong>
                     </div>
                   </div>
@@ -262,7 +359,7 @@ export default function InventoryFarmerStock() {
                       <FaBoxes />
                     </span>
                     <div>
-                      <small>Total Fish Quantity</small>
+                      <small>Submitted Quantity</small>
                       <strong>{fmt(totalQuantity)}</strong>
                     </div>
                   </div>
@@ -284,7 +381,10 @@ export default function InventoryFarmerStock() {
                   <div className="ifs-toolbar">
                     <div>
                       <h2>Farmer Stock Register</h2>
-                      <p>Farmer directory and submitted stock details</p>
+                      <p>
+                        Choose a farmer to view fish varieties and add stock to
+                        your cart.
+                      </p>
                     </div>
                     <div className="ifs-filters">
                       <div className="ifs-search">
@@ -358,7 +458,11 @@ export default function InventoryFarmerStock() {
                               <td>
                                 <Button
                                   className="ifs-view"
-                                  onClick={() => setSelected(f)}
+                                  onClick={() => {
+                                    setSelected(f);
+                                    setError("");
+                                    setSuccess("");
+                                  }}
                                 >
                                   <FaEye /> View Stock
                                 </Button>
@@ -378,8 +482,8 @@ export default function InventoryFarmerStock() {
                       </h3>
                       <p>
                         {farmers.length
-                          ? "Change the search or block filter."
-                          : "Submitted fish stock will appear here."}
+                          ? "Change your search or block filter."
+                          : "Farmer-submitted stock will appear here."}
                       </p>
                     </div>
                   )}
@@ -393,7 +497,14 @@ export default function InventoryFarmerStock() {
           ) : (
             <>
               <div className="ifs-detail-actions">
-                <Button className="ifs-back" onClick={() => setSelected(null)}>
+                <Button
+                  className="ifs-back"
+                  onClick={() => {
+                    setSelected(null);
+                    setError("");
+                    setSuccess("");
+                  }}
+                >
                   ← Back to Farmer List
                 </Button>
                 <Button
@@ -413,6 +524,15 @@ export default function InventoryFarmerStock() {
                   {error}
                 </Alert>
               )}
+              {success && (
+                <Alert
+                  variant="success"
+                  dismissible
+                  onClose={() => setSuccess("")}
+                >
+                  {success}
+                </Alert>
+              )}
               <div className="ifs-profile-banner">
                 <span className="ifs-profile-avatar">
                   <FaFish />
@@ -428,7 +548,7 @@ export default function InventoryFarmerStock() {
                 <Badge
                   className={`ifs-status ${String(selected.status).toLowerCase() === "approved" ? "approved" : "pending"}`}
                 >
-                  {selected.status}
+                  {selected.status || "—"}
                 </Badge>
               </div>
               <Row className="g-3 ifs-profile-stats">
@@ -440,7 +560,7 @@ export default function InventoryFarmerStock() {
                 </Col>
                 <Col xs={4}>
                   <div className="ifs-profile-stat">
-                    <small>Total Quantity</small>
+                    <small>Total Submitted</small>
                     <strong>
                       {fmt(stocks.reduce((a, s) => a + n(s.fish_quan), 0))}
                     </strong>
@@ -448,15 +568,25 @@ export default function InventoryFarmerStock() {
                 </Col>
                 <Col xs={4}>
                   <div className="ifs-profile-stat">
-                    <small>Total Weight</small>
+                    <small>Available Quantity</small>
                     <strong>
-                      {fmt(stocks.reduce((a, s) => a + n(s.fish_weight), 0))}
+                      {fmt(
+                        stocks.reduce(
+                          (a, s) =>
+                            a +
+                            Math.max(
+                              0,
+                              n(s.fish_quan) - orderedQuantity(selected, s),
+                            ),
+                          0,
+                        ),
+                      )}
                     </strong>
                   </div>
                 </Col>
               </Row>
               <Row className="g-3">
-                <Col xs={12} lg={4}>
+                <Col xs={12} lg={2}>
                   <Card className="ifs-panel h-100">
                     <Card.Body>
                       <h2 className="ifs-card-title">
@@ -487,7 +617,7 @@ export default function InventoryFarmerStock() {
                     </Card.Body>
                   </Card>
                 </Col>
-                <Col xs={12} lg={8}>
+                <Col xs={12} lg={10}>
                   <Card className="ifs-panel h-100">
                     <Card.Body>
                       <div className="ifs-stock-head">
@@ -496,66 +626,108 @@ export default function InventoryFarmerStock() {
                             <FaLayerGroup /> Submitted Fish Stock
                           </h2>
                           <p>
-                            Fish varieties and quantities submitted by this
-                            farmer
+                            Enter quantity and add fish to the inventory order
+                            cart.
                           </p>
                         </div>
                         <Badge className="ifs-count">
                           {stocks.length} entries
                         </Badge>
                       </div>
-                      {pricesError && (
-                        <Alert variant="warning" className="py-2 small">
-                          {pricesError} Base prices will appear when the price list is available.
-                        </Alert>
-                      )}
                       {stocks.length ? (
-                        <div className="ifs-stock-wrap">
-                          <Table
-                            responsive
-                            className="ifs-stock-table align-middle"
-                          >
-                            <thead>
-                              <tr>
-                                <th>S.no</th>
-                                <th>Fish Name</th>
-                                <th>Fish Type</th>
-                                <th>Base Price / kg</th>
-                                <th>Quantity</th>
-                                <th>Weight</th>
-                                <th>Entry Date</th>
-                                <th>Entered By</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {stocks.map((s, i) => (
-                                <tr key={s.id}>
-                                  <td>{i + 1}</td>
-                                  <td>
-                                    <strong>{s.fish_name || "—"}</strong>
-                                  </td>
-                                  <td>
+                        <div className="ifs-stock-cards">
+                          {stocks.map((s, i) => {
+                            const allocated = orderedQuantity(selected, s);
+                            const available = Math.max(
+                              0,
+                              n(s.fish_quan) - allocated,
+                            );
+                            const rate = getBasePrice(s);
+                            return (
+                              <div className="ifs-stock-card" key={s.id}>
+                                <div className="ifs-stock-card-head">
+                                  <div>
+                                    <small>STOCK ENTRY #{i + 1}</small>
+                                    <h3>{s.fish_name || "—"}</h3>
                                     <Badge className="ifs-type">
                                       {s.fish_type || "—"}
                                     </Badge>
-                                  </td>
-                                  <td className="ifs-num">
-                                    {getBasePrice(s) == null
-                                      ? "—"
-                                      : `₹${fmt(getBasePrice(s))}`}
-                                  </td>
-                                  <td className="ifs-num">
-                                    {fmt(s.fish_quan)}
-                                  </td>
-                                  <td className="ifs-num">
-                                    {fmt(s.fish_weight)}
-                                  </td>
-                                  <td>{date(s.entry_date)}</td>
-                                  <td>{s.created_by || "—"}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </Table>
+                                  </div>
+                                  <span
+                                    className={
+                                      available > 0
+                                        ? "ifs-stock-available"
+                                        : "ifs-stock-empty"
+                                    }
+                                  >
+                                    {fmt(available)} <small>available</small>
+                                  </span>
+                                </div>
+                                <div className="ifs-stock-metrics">
+                                  <div>
+                                    <small>Submitted</small>
+                                    <strong>{fmt(s.fish_quan)}</strong>
+                                  </div>
+                                  <div>
+                                    <small>Already Added</small>
+                                    <strong>{fmt(allocated)}</strong>
+                                  </div>
+                                  <div>
+                                    <small>Weight</small>
+                                    <strong>{fmt(s.fish_weight)} kg</strong>
+                                  </div>
+                                  <div>
+                                    <small>Base Rate / kg</small>
+                                    <strong>
+                                      {rate ? `₹${fmt(rate)}` : "—"}
+                                    </strong>
+                                  </div>
+                                  <div>
+                                    <small>Entry Date</small>
+                                    <strong>{date(s.entry_date)}</strong>
+                                  </div>
+                                </div>
+                                <div className="ifs-stock-card-action">
+                                  <label>Order quantity</label>
+                                  <div className="ifs-order-control">
+                                    <Form.Control
+                                      type="number"
+                                      min="1"
+                                      max={available}
+                                      value={addQuantities[s.id] ?? 1}
+                                      disabled={
+                                        available < 1 || addingStockId === s.id
+                                      }
+                                      onChange={(e) =>
+                                        setAddQuantities((old) => ({
+                                          ...old,
+                                          [s.id]: e.target.value,
+                                        }))
+                                      }
+                                      aria-label={`Quantity for ${s.fish_name}`}
+                                    />
+                                    <Button
+                                      className="ifs-add-order"
+                                      onClick={() =>
+                                        addFishToOrder(selected, s)
+                                      }
+                                      disabled={
+                                        available < 1 || addingStockId === s.id
+                                      }
+                                    >
+                                      {addingStockId === s.id ? (
+                                        <Spinner size="sm" animation="border" />
+                                      ) : (
+                                        <>
+                                          <FaShoppingCart /> Add to Cart
+                                        </>
+                                      )}
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       ) : (
                         <div className="ifs-no-stock">
