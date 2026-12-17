@@ -17,10 +17,13 @@ import {
   FaProjectDiagram,
   FaServer,
   FaUserCircle,
+  FaFish,
+  FaShoppingCart,
 } from "react-icons/fa";
 import axios from "axios";
 import "../assets/css/adminleftnav.css";
-import { Link } from "react-router-dom";
+import "../assets/css/fish-buyer-leftnav.css";
+import { Link, useLocation } from "react-router-dom";
 import {
   FaInfoCircle,
   FaEdit,
@@ -38,6 +41,7 @@ import {  useNavigate } from "react-router-dom"; // Add useNavigate import
 
 const FishBuyerLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet }) => {
     const navigate = useNavigate();
+    const { pathname } = useLocation();
 
 
  // Add logout handler function
@@ -54,9 +58,9 @@ const FishBuyerLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet }) =
   
 const menuItems = [
     {
-      icon: <FaTachometerAlt />,
+      icon: <FaShoppingCart />,
       label: "Dashboard",
-      path: "/FarmarDashBoard",
+      path: "/FishBuyerDashBoard",
       active: true,
     },
 
@@ -85,11 +89,11 @@ const menuItems = [
     <>
       {/* Desktop Sidebar */}
       <div
-        className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
+        className={`sidebar role-sidebar role-buyer ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
       >
         <div className="sidebar-header">
           <div className="logo-container">
-            <div className="logo">
+            <div className="logo"><span className="role-brand-mark"><FaShoppingCart /></span><span className="role-logo-text">Fish Buyer</span>
              
               {/* <span className="logo-text"><img src={BRLogo} alt="text"></img></span> */}
             </div>
@@ -107,7 +111,7 @@ const menuItems = [
       {/* If submenu exists */}
       {item.submenu ? (
         <Nav.Link
-          className={`nav-item ${item.active ? "active" : ""}`}
+          className={`nav-item ${pathname === item.path ? "active" : ""}`}
           onClick={() => toggleSubmenu(index)}
         >
           <span className="nav-icon">{item.icon}</span>
@@ -119,7 +123,7 @@ const menuItems = [
       ) : (
         <Link
           to={item.path}
-          className={`nav-item nav-link ${item.active ? "active" : ""}`}
+          className={`nav-item nav-link ${pathname === item.path ? "active" : ""}`}
           onClick={() => setSidebarOpen(false)}
         >
           <span className="nav-icon">{item.icon}</span>
@@ -167,14 +171,14 @@ const menuItems = [
   <Offcanvas
   show={(isMobile || isTablet) && sidebarOpen}
   onHide={() => setSidebarOpen(false)}
-  className="mobile-sidebar"
+      className="mobile-sidebar role-sidebar role-buyer"
   placement="start"
   backdrop={true}
   scroll={false}
   enforceFocus={false} //  ADD THIS LINE — fixes close button focus issue
 >
   <Offcanvas.Header closeButton className="br-offcanvas-header">
-    <Offcanvas.Title className="br-off-title">Menu</Offcanvas.Title>
+    <Offcanvas.Title className="br-off-title">Fish Buyer</Offcanvas.Title>
   </Offcanvas.Header>
 
   <Offcanvas.Body className="br-offcanvas">
@@ -183,7 +187,7 @@ const menuItems = [
         <div key={index}>
           {item.submenu ? (
             <Nav.Link
-              className={`nav-item ${item.active ? "active" : ""}`}
+              className={`nav-item ${pathname === item.path ? "active" : ""}`}
               onClick={() => toggleSubmenu(index)}
             >
               <span className="nav-icon">{item.icon}</span>
@@ -195,7 +199,7 @@ const menuItems = [
           ) : (
             <Link
               to={item.path}
-              className={`nav-item nav-link ${item.active ? "active" : ""}`}
+              className={`nav-item nav-link ${pathname === item.path ? "active" : ""}`}
               onClick={() => setSidebarOpen(false)}
             >
               <span className="nav-icon">{item.icon}</span>

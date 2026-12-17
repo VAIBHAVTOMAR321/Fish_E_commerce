@@ -23,7 +23,7 @@ import { useNavigate } from "react-router-dom";
 
 
 // 1. Accept searchTerm and setSearchTerm as props
-function InVentoryHeader({ toggleSidebar, searchTerm, setSearchTerm }) {
+function InVentoryHeader({ toggleSidebar }) {
  
   const navigate = useNavigate();
 
@@ -32,7 +32,7 @@ const handleLogout = () => {
     navigate("/", { replace: true });
   };
   return (
-    <header className="dashboard-header">
+    <header className="dashboard-header role-header role-inventory">
       <Container fluid>
         <Row className="align-items-center">
           <Col xs="auto">
@@ -46,7 +46,8 @@ const handleLogout = () => {
           </Col>
 
           <Col>
-          
+            <h1 className="role-header-title">Inventory Manager Dashboard</h1>
+            <span className="role-header-subtitle">Stock and farmer records</span>
           </Col>
           <Col xs="auto">
             <div className="header-actions">
@@ -91,7 +92,7 @@ const handleLogout = () => {
                       e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName())}&background=0d6efd&color=fff&size=40`;
                     }}
                   /> */}
-                  <span className="user-name d-none d-md-inline">Admin</span>
+                  <span className="user-name d-none d-md-inline">Inventory Manager</span>
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
                   <Dropdown.Item onClick={handleLogout}>

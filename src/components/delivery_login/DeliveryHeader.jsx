@@ -21,7 +21,7 @@ import axios from "axios";
 
 
 // 1. Accept searchTerm and setSearchTerm as props
-function DeliveryHeader({ toggleSidebar, searchTerm, setSearchTerm }) {
+function DeliveryHeader({ toggleSidebar }) {
  
   const navigate = useNavigate();
 
@@ -30,7 +30,7 @@ const handleLogout = () => {
     navigate("/", { replace: true });
   };
   return (
-    <header className="dashboard-header">
+    <header className="dashboard-header role-header role-delivery">
       <Container fluid>
         <Row className="align-items-center">
           <Col xs="auto">
@@ -44,7 +44,8 @@ const handleLogout = () => {
           </Col>
 
           <Col>
-          
+            <h1 className="role-header-title">Delivery Operations Dashboard</h1>
+            <span className="role-header-subtitle">Dispatch and delivery tracking</span>
           </Col>
           <Col xs="auto">
             <div className="header-actions">
@@ -89,7 +90,7 @@ const handleLogout = () => {
                       e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName())}&background=0d6efd&color=fff&size=40`;
                     }}
                   /> */}
-                  <span className="user-name d-none d-md-inline">Admin</span>
+                  <span className="user-name d-none d-md-inline">Delivery</span>
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
                   <Dropdown.Item onClick={handleLogout}>
