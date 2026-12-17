@@ -548,3 +548,246 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Farmer stock -> cart controls */
+.ifs-available {
+  color: #168d84 !important;
+  font-weight: 850 !important;
+}
+.ifs-order-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 128px;
+}
+.ifs-order-control .form-control {
+  width: 58px;
+  min-width: 58px;
+  height: 30px;
+  padding: 4px 6px;
+  border: 1px solid #d7e4f1;
+  border-radius: 6px;
+  font-size: 10px;
+  box-shadow: none;
+}
+.ifs-add-order {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 9px !important;
+  border: 1px solid #286eae !important;
+  border-radius: 6px !important;
+  background: #286eae !important;
+  color: #fff !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+.ifs-add-order:hover:not(:disabled) {
+  background: #1d568b !important;
+  transform: translateY(-1px);
+}
+.ifs-add-order:disabled {
+  opacity: 0.45;
+}
+.ifs-stock-table {
+  min-width: 1250px;
+}
+.ifs-stock-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+@media (max-width: 767px) {
+  .ifs-order-control {
+    min-width: 120px;
+  }
+  .ifs-stock-table {
+    min-width: 1220px;
+  }
+}
+
+/* Farmer profile: compact information rail + full-width stock cards */
+.ifs-profile-banner {
+  margin-bottom: 12px;
+}
+.ifs-profile-stats {
+  margin-bottom: 12px !important;
+}
+.ifs-profile-stats .ifs-profile-stat {
+  min-height: 58px;
+}
+.ifs-profile-stats .ifs-profile-stat small {
+  font-size: 8px;
+}
+.ifs-profile-stats .ifs-profile-stat strong {
+  font-size: 14px;
+}
+.ifs-profile-banner + .ifs-profile-stats + .row {
+  align-items: stretch;
+}
+.ifs-profile-banner
+  + .ifs-profile-stats
+  + .row
+  > .col-lg-2
+  .ifs-panel
+  > .card-body {
+  padding: 12px 10px;
+}
+.ifs-profile-banner + .ifs-profile-stats + .row > .col-lg-2 .ifs-card-title {
+  font-size: 11px;
+  line-height: 1.35;
+  align-items: flex-start;
+}
+.ifs-profile-banner + .ifs-profile-stats + .row > .col-lg-2 .ifs-info {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f6;
+}
+.ifs-profile-banner + .ifs-profile-stats + .row > .col-lg-2 .ifs-info small {
+  font-size: 8px;
+}
+.ifs-profile-banner + .ifs-profile-stats + .row > .col-lg-2 .ifs-info strong {
+  font-size: 9px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ifs-profile-banner
+  + .ifs-profile-stats
+  + .row
+  > .col-lg-10
+  .ifs-panel
+  > .card-body {
+  padding: 14px;
+}
+.ifs-stock-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 11px;
+}
+.ifs-stock-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e2eaf3;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 2px 9px #193b6908;
+  transition: 0.2s;
+}
+.ifs-stock-card:hover {
+  border-color: #cbdced;
+  box-shadow: 0 6px 16px #193b6912;
+  transform: translateY(-1px);
+}
+.ifs-stock-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #edf1f6;
+}
+.ifs-stock-card-head > div {
+  min-width: 0;
+}
+.ifs-stock-card-head > div > small {
+  display: block;
+  color: #91a0b1;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.ifs-stock-card-head h3 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #244463;
+  margin: 3px 0 5px;
+  overflow-wrap: anywhere;
+}
+.ifs-stock-available,
+.ifs-stock-empty {
+  flex: none;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #e8f7f1;
+  color: #16866b;
+  font-size: 13px;
+  font-weight: 850;
+  text-align: center;
+}
+.ifs-stock-available small,
+.ifs-stock-empty small {
+  display: block;
+  font-size: 7px;
+  font-weight: 700;
+}
+.ifs-stock-empty {
+  background: #fff1ef;
+  color: #bd554c;
+}
+.ifs-stock-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 7px;
+  padding: 11px 0;
+}
+.ifs-stock-metrics small {
+  display: block;
+  color: #91a0b1;
+  font-size: 8px;
+  margin-bottom: 3px;
+}
+.ifs-stock-metrics strong {
+  display: block;
+  color: #496580;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.ifs-stock-card-action {
+  padding-top: 9px;
+  border-top: 1px solid #edf1f6;
+}
+.ifs-stock-card-action > label {
+  display: block;
+  color: #7d90a6;
+  font-size: 8px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+.ifs-stock-card-action .ifs-order-control {
+  width: 100%;
+  min-width: 0;
+}
+.ifs-stock-card-action .ifs-order-control .form-control {
+  width: 70px;
+  flex: none;
+}
+.ifs-stock-card-action .ifs-add-order {
+  flex: 1;
+}
+@media (max-width: 991px) {
+  .ifs-profile-banner
+    + .ifs-profile-stats
+    + .row
+    > .col-lg-2
+    .ifs-panel
+    > .card-body {
+    padding: 13px;
+  }
+  .ifs-profile-banner + .ifs-profile-stats + .row > .col-lg-2 .ifs-info {
+    display: inline-flex;
+    flex-direction: column;
+    width: 49%;
+    vertical-align: top;
+    padding: 7px 4px;
+  }
+}
+@media (max-width: 575px) {
+  .ifs-stock-cards {
+    grid-template-columns: 1fr;
+  }
+  .ifs-stock-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
