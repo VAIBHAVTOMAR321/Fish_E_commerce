@@ -67,7 +67,7 @@ const menuItems = [
     },
     {
       icon: <FaTachometerAlt />,
-      label: "Farmers Stocks",
+      label: "Farmers Fish Stocks",
       path: "/InventoryFarmerStock",
       active: true,
     },
