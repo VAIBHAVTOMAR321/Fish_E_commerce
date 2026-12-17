@@ -1,0 +1,692 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { Alert, Spinner } from "react-bootstrap";
+
+import "../../assets/css/adminleftnav.css";
+import "../../css/FarmerDetails.css";
+
+import AdminLeftNav from "../AdminLeftNav";
+import AdminHeader from "../AdminHeader";
+import Modal from "../../components/Modal/Modal";
+import { useAuth } from "../../auth_contax/AuthContax.jsx";
+
+const FISH_API_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
+
+const initialForm = {
+  fish_name: "",
+  water_type: "freshwater",
+  grade: "A",
+  price_per_kg: "",
+  available_quantity_kg: "",
+  status: "available",
+  is_active: true,
+  fish_image: null,
+};
+
+// Helper to parse JSON safely and throw meaningful errors on non-2xx responses
+async function requestFishApi(url, options = {}) {
+  const response = await fetch(url, options);
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || `Request failed with status ${response.status}`
+    );
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+const AddFishListing = () => {
+  const { apiClient } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+
+  // Fish listing states
+  const [fishListings, setFishListings] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Form states
+  const [formData, setFormData] = useState(initialForm);
+  const [editId, setEditId] = useState(null);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+
+  // Selected fish IDs for bulk delete
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  // Responsive Sidebar
+  useEffect(() => {
+    const checkDevice = () => {
+      const width = window.innerWidth;
+
+      setIsMobile(width < 768);
+      setIsTablet(width >= 768 && width < 1024);
+      setSidebarOpen(width >= 1024);
+    };
+
+    checkDevice();
+    window.addEventListener("resize", checkDevice);
+
+    return () => {
+      window.removeEventListener("resize", checkDevice);
+    };
+  }, []);
+
+  // GET: Fetch Fish Listings
+  const fetchFishListings = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await apiClient.get(FISH_API_URL, {
+        withCredentials: true,
+      });
+      const responseData = response.data;
+
+      if (responseData?.status !== true) {
+        throw new Error(
+          responseData?.message || "Unable to fetch fish listings."
+        );
+      }
+
+      const data = responseData?.data;
+
+      const listings = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.results)
+        ? data.results
+        : Array.isArray(data?.data)
+        ? data.data
+        : [];
+
+      setFishListings(listings);
+    } catch (err) {
+      console.error("Fetch Fish Listings Error:", err);
+
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to fetch fish listings."
+      );
+
+      setFishListings([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [apiClient]);
+
+  useEffect(() => {
+    fetchFishListings();
+  }, [fetchFishListings]);
+
+  // Handle Form Input
+  const handleChange = (event) => {
+    const { name, value, type, checked, files } = event.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        type === "checkbox"
+          ? checked
+          : type === "file"
+          ? files?.[0] || null
+          : value,
+    }));
+  };
+
+  // Reset Form
+  const resetForm = () => {
+    setFormData(initialForm);
+    setEditId(null);
+
+    const fileInput = document.getElementById("fish_image");
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  };
+
+  // Prepare API Payload (JSON when no file, FormData when file is attached)
+  const preparePayload = () => {
+    const hasImage = formData.fish_image instanceof File;
+
+    const payload = {
+      fish_name: formData.fish_name.trim(),
+      water_type: formData.water_type,
+      grade: formData.grade,
+      price_per_kg: String(formData.price_per_kg),
+      available_quantity_kg: String(formData.available_quantity_kg),
+      status: formData.status,
+      is_active: Boolean(formData.is_active),
+      fish_image: null,
+    };
+
+    if (hasImage) {
+      const multipartData = new FormData();
+
+      Object.entries(payload).forEach(([key, value]) => {
+        if (key !== "fish_image") {
+          multipartData.append(key, String(value));
+        }
+      });
+
+      multipartData.append("fish_image", formData.fish_image);
+
+      return { body: multipartData, isMultipart: true };
+    }
+
+    return { body: JSON.stringify(payload), isMultipart: false };
+  };
+
+  // POST: Create / PUT: Update Fish Listing
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { body, isMultipart } = preparePayload();
+      const targetUrl = editId ? `${FISH_API_URL}${editId}/` : FISH_API_URL;
+      const method = editId ? "PUT" : "POST";
+
+      const headers = isMultipart
+        ? { Accept: "application/json" }
+        : {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          };
+
+      const responseData = await requestFishApi(targetUrl, {
+        method,
+        headers,
+        body,
+      });
+
+      if (responseData?.status !== true) {
+        throw new Error(
+          responseData?.message || "Unable to save fish listing."
+        );
+      }
+
+      setSuccess(
+        responseData?.message ||
+          (editId
+            ? "Fish listing updated successfully."
+            : "Fish listing created successfully.")
+      );
+
+      resetForm();
+      setIsFormModalOpen(false);
+      await fetchFishListings();
+    } catch (err) {
+      console.error("Save Fish Listing Error:", err);
+
+      setError(
+        err.data?.message || err.message || "Unable to save fish listing."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Edit Fish Listing
+  const handleEdit = (fish) => {
+    setEditId(fish.id);
+
+    setFormData({
+      fish_name: fish.fish_name || "",
+      water_type: fish.water_type || "freshwater",
+      grade: fish.grade || "A",
+      price_per_kg: fish.price_per_kg ?? "",
+      available_quantity_kg: fish.available_quantity_kg ?? "",
+      status: fish.status || "available",
+      is_active: Boolean(fish.is_active),
+      fish_image: null,
+    });
+
+    setError("");
+    setSuccess("");
+    setIsFormModalOpen(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  // Select / Unselect Individual Fish
+  const handleSelect = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+    );
+  };
+
+  // Select All Fish
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedIds(fishListings.map((fish) => fish.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  // DELETE: Delete Selected Fish Listings via { "fish_ids": [1, 2, 3] }
+  const handleDelete = async () => {
+    if (selectedIds.length === 0) {
+      setError("Please select at least one fish listing.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${selectedIds.length} selected fish listing(s)?`
+    );
+
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const responseData = await requestFishApi(FISH_API_URL, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ fish_ids: selectedIds }),
+      });
+
+      if (responseData?.status !== true) {
+        throw new Error(
+          responseData?.message || "Unable to delete fish listings."
+        );
+      }
+
+      setSuccess(
+        responseData?.message || "Fish listings deleted successfully."
+      );
+
+      setSelectedIds([]);
+      await fetchFishListings();
+    } catch (err) {
+      console.error("Delete Fish Listings Error:", err);
+
+      setError(
+        err.data?.message || err.message || "Unable to delete fish listings."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // Toggle Sidebar
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => !prev);
+  };
+
+  return (
+    <div className="dashboard-container">
+      <AdminLeftNav
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        isMobile={isMobile}
+        isTablet={isTablet}
+      />
+
+      <div className="main-content farmer-main-content">
+        <AdminHeader toggleSidebar={toggleSidebar} />
+
+        <main className="farmer-dashboard-scroll">
+          <div className="dashboard-body dashboard-main-container">
+            <div className="farmer-page-header">
+              <h1 className="page-title">Add & Manage Fish Listings</h1>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  resetForm();
+                  setIsFormModalOpen(true);
+                }}
+              >
+                <i className="bi bi-plus-lg me-1" />
+                Add Fish Listing
+              </button>
+            </div>
+
+            {error && (
+              <Alert
+                variant="danger"
+                dismissible
+                onClose={() => setError("")}
+              >
+                {error}
+              </Alert>
+            )}
+
+            {success && (
+              <Alert
+                variant="success"
+                dismissible
+                onClose={() => setSuccess("")}
+              >
+                {success}
+              </Alert>
+            )}
+
+            {/* Add / Update Fish Form */}
+            {isFormModalOpen && (
+              <Modal
+                title={editId ? "Update Fish Listing" : "Add Fish Listing"}
+                onClose={() => setIsFormModalOpen(false)}
+                className="fish-listing-modal"
+              >
+                <form onSubmit={handleSubmit}>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <label className="form-label">Fish Name *</label>
+                      <input
+                        type="text"
+                        name="fish_name"
+                        className="form-control"
+                        placeholder="Enter fish name"
+                        value={formData.fish_name}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Water Type *</label>
+                      <select
+                        name="water_type"
+                        className="form-select"
+                        value={formData.water_type}
+                        onChange={handleChange}
+                        required
+                      >
+                        <option value="freshwater">Freshwater</option>
+                        <option value="saltwater">Saltwater</option>
+                        <option value="brackish">Brackish</option>
+                      </select>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Grade *</label>
+                      <select
+                        name="grade"
+                        className="form-select"
+                        value={formData.grade}
+                        onChange={handleChange}
+                        required
+                      >
+                        <option value="A">Grade A</option>
+                        <option value="B">Grade B</option>
+                        <option value="C">Grade C</option>
+                      </select>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Price Per KG *</label>
+                      <input
+                        type="number"
+                        name="price_per_kg"
+                        className="form-control"
+                        placeholder="Enter price"
+                        min="0"
+                        step="0.01"
+                        value={formData.price_per_kg}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        Available Quantity (KG) *
+                      </label>
+                      <input
+                        type="number"
+                        name="available_quantity_kg"
+                        className="form-control"
+                        placeholder="Enter quantity"
+                        min="0"
+                        step="0.01"
+                        value={formData.available_quantity_kg}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Listing Status</label>
+                      <select
+                        name="status"
+                        className="form-select"
+                        value={formData.status}
+                        onChange={handleChange}
+                      >
+                        <option value="available">Available</option>
+                        <option value="unavailable">Unavailable</option>
+                      </select>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Fish Image</label>
+                      <input
+                        type="file"
+                        id="fish_image"
+                        name="fish_image"
+                        className="form-control"
+                        accept="image/*"
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="col-md-6 d-flex align-items-center">
+                      <div className="form-check mt-4">
+                        <input
+                          type="checkbox"
+                          id="is_active"
+                          name="is_active"
+                          className="form-check-input"
+                          checked={formData.is_active}
+                          onChange={handleChange}
+                        />
+                        <label
+                          htmlFor="is_active"
+                          className="form-check-label"
+                        >
+                          Active Listing
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="d-flex gap-2 mt-4">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={saving}
+                    >
+                      {saving ? (
+                        <>
+                          <Spinner
+                            size="sm"
+                            animation="border"
+                            className="me-2"
+                          />
+                          Saving...
+                        </>
+                      ) : editId ? (
+                        "Update Listing"
+                      ) : (
+                        "Add Fish Listing"
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => {
+                        resetForm();
+                        setIsFormModalOpen(false);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </Modal>
+            )}
+
+            {/* Fish Listings Table */}
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <h5 className="mb-0">Fish Listings ({fishListings.length})</h5>
+
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-primary"
+                  onClick={fetchFishListings}
+                  disabled={loading}
+                >
+                  <i className="bi bi-arrow-clockwise me-1" />
+                  Refresh
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={handleDelete}
+                  disabled={deleting || selectedIds.length === 0}
+                >
+                  {deleting
+                    ? "Deleting..."
+                    : `Delete Selected (${selectedIds.length})`}
+                </button>
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="farmer-loading">
+                <Spinner animation="border" size="sm" />
+                <span>Loading fish listings...</span>
+              </div>
+            ) : (
+              <div className="farmer-table-wrapper">
+                <table className="table farmer-table">
+                  <thead>
+                    <tr>
+                      <th>
+                        <input
+                          type="checkbox"
+                          checked={
+                            fishListings.length > 0 &&
+                            selectedIds.length === fishListings.length
+                          }
+                          onChange={handleSelectAll}
+                          aria-label="Select all fish listings"
+                        />
+                      </th>
+                      <th>ID</th>
+                      <th>Fish Name</th>
+                      <th>Water Type</th>
+                      <th>Grade</th>
+                      <th>Price / KG</th>
+                      <th>Quantity (KG)</th>
+                      <th>Status</th>
+                      <th>Active</th>
+                      <th>Created By</th>
+                      <th>Updated By</th>
+                      <th>Created At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {fishListings.length > 0 ? (
+                      fishListings.map((fish) => (
+                        <tr key={fish.id}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.includes(fish.id)}
+                              onChange={() => handleSelect(fish.id)}
+                              aria-label={`Select ${fish.fish_name}`}
+                            />
+                          </td>
+
+                          <td>{fish.id ?? "-"}</td>
+                          <td>{fish.fish_name ?? "-"}</td>
+                          <td>{fish.water_type ?? "-"}</td>
+                          <td>{fish.grade ?? "-"}</td>
+                          <td>₹{fish.price_per_kg ?? "-"}</td>
+                          <td>{fish.available_quantity_kg ?? "-"}</td>
+                          <td>
+                            <span
+                              className={`farmer-status farmer-status-${String(
+                                fish.status || ""
+                              ).toLowerCase()}`}
+                            >
+                              {fish.status ?? "-"}
+                            </span>
+                          </td>
+                          <td>{fish.is_active ? "Yes" : "No"}</td>
+                          <td>{fish.created_by ?? "-"}</td>
+                          <td>{fish.updated_by ?? "-"}</td>
+                          <td>
+                            {fish.created_at
+                              ? new Date(fish.created_at).toLocaleString("en-IN")
+                              : "-"}
+                          </td>
+
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => handleEdit(fish)}
+                            >
+                              <i className="bi bi-pencil-square me-1" />
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="13" className="farmer-empty">
+                          No fish listings found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AddFishListing;

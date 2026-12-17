@@ -55,6 +55,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     refreshSession,
+    apiClient,
   };
 
   return (

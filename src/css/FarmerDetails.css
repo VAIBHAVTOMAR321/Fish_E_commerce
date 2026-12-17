@@ -5,6 +5,18 @@
   font-size: 14px;
 }
 
+.farmer-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.farmer-page-header .page-title {
+  margin-bottom: 0;
+}
+
 .farmer-table-alert {
   margin-bottom: 1rem;
 }
@@ -163,6 +175,15 @@
 
 /* Mobile */
 @media (max-width: 767px) {
+  .farmer-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .farmer-page-header .btn {
+    align-self: flex-end;
+  }
+
   .farmer-table-wrapper {
     width: 100%;
     max-height: 500px;
