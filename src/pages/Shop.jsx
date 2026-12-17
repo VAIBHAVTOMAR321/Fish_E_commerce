@@ -6,10 +6,31 @@ import MarketplaceFishCard from "../components/MarketplaceFishCard";
 const FISH_LISTINGS_API_URL =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
 
+const FISH_MEDIA_BASE_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media/fish_listings/";
+
+function parsePositiveNumber(value, fallback = 0) {
+  if (value === null || value === undefined || value === "") return fallback;
+  const cleaned = String(value).replace(/[^0-9.-]+/g, "");
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 function formatWaterType(waterType) {
   if (!waterType) return "Freshwater";
   const normalized = String(waterType).trim();
   return normalized.charAt(0).toUpperCase() + normalized.slice(1).toLowerCase();
+}
+
+function resolveFishImage(fishImage) {
+  if (typeof fishImage !== "string" || !fishImage.trim()) return null;
+  const trimmed = fishImage.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const cleaned = trimmed
+    .replace(/^\/?media\/fish_listings\//i, "")
+    .replace(/^\/?fish_listings\//i, "")
+    .replace(/^\/+/, "");
+  return `${FISH_MEDIA_BASE_URL}${cleaned}`;
 }
 
 function extractRawListings(responseData) {
@@ -28,35 +49,64 @@ function extractRawListings(responseData) {
 }
 
 function normalizeListing(raw, index) {
-  const species = raw.fish_name ?? raw.species ?? "Unnamed Fish";
-  const category = formatWaterType(raw.water_type ?? raw.category);
-  const price = Number(raw.price_per_kg ?? raw.price ?? 0) || 0;
-  const qty = Number(raw.available_quantity_kg ?? raw.qty ?? 0) || 0;
-  const size = raw.grade ? `Grade ${raw.grade}` : raw.size || "";
-  const supplier = raw.created_by ?? raw.supplier ?? "Verified Seller";
-  const location = raw.location ?? raw.district ?? "Uttarakhand";
+  // Exact API fields
+  const id = raw.id ?? index + 1;
+  const fish_name = String(raw.fish_name ?? "").trim() || "Unnamed Fish";
+  const water_type = String(raw.water_type ?? "freshwater").trim();
+  const grade = String(raw.grade ?? "").trim();
+  const price_per_kg =
+    raw.price_per_kg !== undefined && raw.price_per_kg !== null
+      ? String(raw.price_per_kg).trim()
+      : "0.00";
+  const available_quantity_kg =
+    raw.available_quantity_kg !== undefined && raw.available_quantity_kg !== null
+      ? String(raw.available_quantity_kg).trim()
+      : "0.00";
+  const fish_image = resolveFishImage(raw.fish_image);
   const status = String(raw.status ?? "available").toLowerCase();
-  const isActive = raw.is_active !== undefined ? Boolean(raw.is_active) : true;
+  const is_active = raw.is_active !== undefined ? Boolean(raw.is_active) : true;
+  const created_by = raw.created_by ?? null;
+  const updated_by = raw.updated_by ?? null;
+  const created_at = raw.created_at ?? null;
+  const updated_at = raw.updated_at ?? null;
+
+  // Derived numeric/display values for UI & MarketplaceFishCard compatibility
+  const numericPrice = parsePositiveNumber(price_per_kg, 0);
+  const numericQty = parsePositiveNumber(available_quantity_kg, 0);
+  const category = formatWaterType(water_type);
+  const size = grade ? `Grade ${grade}` : "";
+  const supplier = created_by || "Verified Seller";
 
   return {
-    ...raw,
-    id: raw.id ?? index + 1,
-    species,
-    fish_name: species,
-    category,
-    water_type: raw.water_type ?? category.toLowerCase(),
-    grade: raw.grade ?? "",
-    size,
-    price,
-    price_per_kg: raw.price_per_kg ?? price.toFixed(2),
-    qty,
-    available_quantity_kg: raw.available_quantity_kg ?? qty.toFixed(2),
-    image: raw.fish_image ?? raw.image ?? null,
-    fish_image: raw.fish_image ?? raw.image ?? null,
-    supplier,
-    location,
+    // Exact backend fields
+    id,
+    fish_name,
+    water_type,
+    grade,
+    price_per_kg,
+    available_quantity_kg,
+    fish_image,
     status,
-    is_active: isActive,
+    is_active,
+    created_by,
+    updated_by,
+    created_at,
+    updated_at,
+
+    // Card / filter aliases
+    species: fish_name,
+    category,
+    size,
+    price: numericPrice,
+    pricePerKg: numericPrice,
+    formattedPrice: `₹${numericPrice.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`,
+    qty: numericQty,
+    image: fish_image,
+    supplier,
+    location: raw.location ?? raw.district ?? "Uttarakhand",
   };
 }
 
@@ -152,14 +202,15 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
 
     return availableListings.filter((listing) => {
       const searchableText = [
-        listing.species,
         listing.fish_name,
-        listing.grade,
-        listing.size,
-        listing.supplier,
-        listing.location,
-        listing.category,
         listing.water_type,
+        listing.grade,
+        listing.price_per_kg,
+        listing.available_quantity_kg,
+        listing.status,
+        listing.created_by,
+        listing.updated_by,
+        listing.location,
       ]
         .filter(Boolean)
         .join(" ")
@@ -178,7 +229,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
     if (!selectedSpecies) return [];
     return filteredListings.filter(
       (listing) =>
-        listing.species.toLowerCase() === selectedSpecies.toLowerCase()
+        listing.fish_name.toLowerCase() === selectedSpecies.toLowerCase()
     );
   }, [filteredListings, selectedSpecies]);
 
@@ -186,7 +237,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
     if (!selectedSpecies) return filteredListings;
     return filteredListings.filter(
       (listing) =>
-        listing.species.toLowerCase() !== selectedSpecies.toLowerCase()
+        listing.fish_name.toLowerCase() !== selectedSpecies.toLowerCase()
     );
   }, [filteredListings, selectedSpecies]);
 
@@ -238,7 +289,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
             <p>
               {selectedSpecies
                 ? `${selectedSpecies} listings appear first, followed by other available fish.`
-                : "Listings show each fish grade, supplying source and current quantity."}
+                : "Listings show each fish grade, price per kg, supplying source and current quantity."}
             </p>
           </div>
 
@@ -247,7 +298,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
             <span className="visually-hidden">Search available fish</span>
             <input
               type="search"
-              placeholder="Search fish, grade or source"
+              placeholder="Search fish, grade, water type or source"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
