@@ -33,6 +33,7 @@ import {
   FaTasks
 } from "react-icons/fa";
 import {  useNavigate } from "react-router-dom"; // Add useNavigate import
+import { PackageCheck } from "lucide-react";
 
 
 // import BRLogo from "../../assets/images/brainrock_logo.png";
@@ -75,6 +76,13 @@ const menuItems = [
       path: "/InventoryFarmerStock",
       active: true,
     },
+    {
+      icon: <PackageCheck />,
+      label: "Our Orders",
+      path: "/InventoryOrders",
+      active: true,
+    },
+    
 
 
   
