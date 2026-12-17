@@ -71,6 +71,12 @@ const menuItems = [
       path: "/AddfishListing",
       active: true,
     },
+     {
+      icon: <FaTachometerAlt />,
+      label: "Fish Stock",
+      path: "/FarmerFishStock",
+      active: true,
+    },
 
 
 

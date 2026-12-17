@@ -17,6 +17,10 @@ const AdminDashBoard = () => {
   const [farmersLoading, setFarmersLoading] = useState(false);
   const [farmersError, setFarmersError] = useState("");
 
+  const [fishStockCount, setFishStockCount] = useState(0);
+  const [fishStockLoading, setFishStockLoading] = useState(false);
+  const [fishStockError, setFishStockError] = useState("");
+
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
@@ -60,6 +64,57 @@ const AdminDashBoard = () => {
     }
   }, []);
 
+  // Fetch Fish Stock API
+  const fetchFishStock = useCallback(async () => {
+    setFishStockLoading(true);
+    setFishStockError("");
+
+    try {
+      const response = await apiClient.get("farmers-fish-stock/", {
+        withCredentials: true,
+      });
+
+      const responseData = response.data;
+      const innerData = responseData?.data;
+      const rawFarmers = Array.isArray(innerData?.data)
+        ? innerData.data
+        : Array.isArray(innerData)
+        ? innerData
+        : Array.isArray(responseData?.data)
+        ? responseData.data
+        : [];
+
+      if (responseData?.status === false || innerData?.status === false) {
+        throw new Error(
+          responseData?.message ||
+            innerData?.message ||
+            "Unable to fetch fish stock."
+        );
+      }
+
+      const stockCount = rawFarmers.reduce(
+        (total, farmer) =>
+          total +
+          (Array.isArray(farmer.fish_stock) ? farmer.fish_stock.length : 0),
+        0
+      );
+
+      setFishStockCount(stockCount);
+    } catch (error) {
+      console.error("Fetch Fish Stock Error:", error);
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to fetch fish stock.";
+
+      setFishStockCount(0);
+      setFishStockError(message);
+    } finally {
+      setFishStockLoading(false);
+    }
+  }, []);
+
   // Responsive Device Handling
   useEffect(() => {
     const checkDevice = () => {
@@ -82,7 +137,8 @@ const AdminDashBoard = () => {
   // Fetch API on Component Mount
   useEffect(() => {
     fetchFarmers();
-  }, [fetchFarmers]);
+    fetchFishStock();
+  }, [fetchFarmers, fetchFishStock]);
 
   const toggleSidebar = () => {
     setSidebarOpen((prev) => !prev);
@@ -141,12 +197,45 @@ const AdminDashBoard = () => {
                 </span>
               </button>
 
+              <button
+                type="button"
+                className="farmer-count-card"
+                onClick={() => navigate("/FarmerFishStock")}
+                aria-label="View farmer fish stock"
+              >
+                <span className="farmer-count-card-label">
+                  Total Fish Stock
+                </span>
+
+                <span className="farmer-count-card-value">
+                  {fishStockLoading ? (
+                    <Spinner animation="border" size="sm" />
+                  ) : (
+                    fishStockCount
+                  )}
+                </span>
+
+                <span className="farmer-count-card-link">
+                  View fish stock
+                  <i
+                    className="bi bi-arrow-right"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
             </div>
 
             {/* API Error */}
             {farmersError && (
               <p className="farmer-count-error" role="alert">
                 {farmersError}
+              </p>
+            )}
+
+            {fishStockError && (
+              <p className="farmer-count-error" role="alert">
+                {fishStockError}
               </p>
             )}
 
