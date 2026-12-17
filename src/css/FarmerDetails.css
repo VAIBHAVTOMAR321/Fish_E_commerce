@@ -4,7 +4,12 @@
   margin-bottom: 1.25rem;
   font-size: 14px;
 }
+.farmer-page-header h1.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
 
+}
 .farmer-page-header {
   display: flex;
   align-items: center;
@@ -87,8 +92,8 @@
   top: 0;
   z-index: 5;
   padding: 13px 14px;
-  background: #f8fafc;
-  color: #344054;
+  background: #0000ff;
+  color: #fff;
   font-weight: 600;
   font-size: 13px;
   text-align: left;
