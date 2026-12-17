@@ -89,7 +89,7 @@ function AppContent() {
     "/InventoryDashBoard",
     "/FishBuyerDashBoard",
     "/FarmerDetails",
-    "/AddfishListing",
+    "/AddFishListing",
     "/InventoryFarmers",
     "/InventoryFarmerStock",
     "/InventoryOrders",
