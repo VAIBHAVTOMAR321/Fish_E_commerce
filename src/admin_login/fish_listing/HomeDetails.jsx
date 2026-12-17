@@ -35,6 +35,7 @@ const HomeDetails = () => {
   const [formData, setFormData] = useState(initialForm);
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [viewStat, setViewStat] = useState(null);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -213,6 +214,10 @@ const HomeDetails = () => {
     });
   };
 
+  const handleView = (stat) => {
+    setViewStat(stat);
+  };
+
   // Toggle Sidebar
   const toggleSidebar = () => {
     setSidebarOpen((prev) => !prev);
@@ -255,6 +260,70 @@ const HomeDetails = () => {
               >
                 {error}
               </Alert>
+            )}
+
+            {viewStat && (
+              <Modal
+                title="Homepage Statistics Details"
+                onClose={() => setViewStat(null)}
+                className="fish-listing-modal"
+              >
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <strong>ID:</strong>
+                    <div>{viewStat.id ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Fish Listings:</strong>
+                    <div>{viewStat.fish_listings ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Farmers Partners:</strong>
+                    <div>{viewStat.farmers_partners ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Species Represented:</strong>
+                    <div>{viewStat.species_represented ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Listed Fish Stock (KG):</strong>
+                    <div>
+                      {viewStat.listed_fish_stock_kg !== undefined &&
+                      viewStat.listed_fish_stock_kg !== null
+                        ? `${viewStat.listed_fish_stock_kg} kg`
+                        : "-"}
+                    </div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Active:</strong>
+                    <div>{viewStat.is_active ? "Yes" : "No"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Created By:</strong>
+                    <div>{viewStat.created_by ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Updated By:</strong>
+                    <div>{viewStat.updated_by ?? "-"}</div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Created At:</strong>
+                    <div>
+                      {viewStat.created_at
+                        ? new Date(viewStat.created_at).toLocaleString("en-IN")
+                        : "-"}
+                    </div>
+                  </div>
+                  <div className="col-md-6">
+                    <strong>Updated At:</strong>
+                    <div>
+                      {viewStat.updated_at
+                        ? new Date(viewStat.updated_at).toLocaleString("en-IN")
+                        : "-"}
+                    </div>
+                  </div>
+                </div>
+              </Modal>
             )}
 
             {success && (
@@ -439,10 +508,6 @@ const HomeDetails = () => {
                       <th>Species Represented</th>
                       <th>Listed Fish Stock (KG)</th>
                       <th>Active</th>
-                      <th>Created By</th>
-                      <th>Updated By</th>
-                      <th>Created At</th>
-                      <th>Updated At</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
@@ -462,19 +527,15 @@ const HomeDetails = () => {
                               : "-"}
                           </td>
                           <td>{stat.is_active ? "Yes" : "No"}</td>
-                          <td>{stat.created_by ?? "-"}</td>
-                          <td>{stat.updated_by ?? "-"}</td>
                           <td>
-                            {stat.created_at
-                              ? new Date(stat.created_at).toLocaleString("en-IN")
-                              : "-"}
-                          </td>
-                          <td>
-                            {stat.updated_at
-                              ? new Date(stat.updated_at).toLocaleString("en-IN")
-                              : "-"}
-                          </td>
-                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary me-2"
+                              onClick={() => handleView(stat)}
+                            >
+                              <i className="bi bi-eye me-1" />
+                              View
+                            </button>
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-primary"
@@ -488,7 +549,7 @@ const HomeDetails = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="11" className="farmer-empty">
+                        <td colSpan="7" className="farmer-empty">
                           No homepage statistics found.
                         </td>
                       </tr>

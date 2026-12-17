@@ -7,6 +7,7 @@ import "../../css/FarmerDetails.css";
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
 import Modal from "../../components/Modal/Modal";
+import DetailsModal from "../../components/Modal/DetailsModal";
 import { useAuth } from "../../auth_contax/AuthContax.jsx";
 
 const FARMER_FISH_STOCK_API_URL = "farmers-fish-stock/";
@@ -39,6 +40,7 @@ const FarmerFishStock = () => {
   // Form states
   const [formData, setFormData] = useState(initialForm);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [viewStock, setViewStock] = useState(null);
 
   // Responsive Sidebar
   useEffect(() => {
@@ -393,6 +395,43 @@ const FarmerFishStock = () => {
               </Modal>
             )}
 
+            {viewStock && (
+              <DetailsModal
+                title="Fish Stock Details"
+                onClose={() => setViewStock(null)}
+                details={[
+                  { label: "ID", value: viewStock.id },
+                  { label: "Farmer ID", value: viewStock.far_id },
+                  { label: "Farmer Name", value: viewStock.farmer_name },
+                  {
+                    label: "District / Block",
+                    value:
+                      viewStock.district !== "-" || viewStock.block !== "-"
+                        ? `${viewStock.district} / ${viewStock.block}`
+                        : "-",
+                  },
+                  { label: "Fish Name", value: viewStock.fish_name },
+                  { label: "Fish Type", value: viewStock.fish_type },
+                  { label: "Quantity", value: viewStock.fish_quan },
+                  {
+                    label: "Weight (KG)",
+                    value: viewStock.fish_weight
+                      ? `${viewStock.fish_weight} kg`
+                      : "-",
+                  },
+                  { label: "Entry Date", value: viewStock.entry_date },
+                  { label: "Created By", value: viewStock.created_by },
+                  { label: "Updated By", value: viewStock.updated_by },
+                  {
+                    label: "Created At",
+                    value: viewStock.created_at
+                      ? new Date(viewStock.created_at).toLocaleString("en-IN")
+                      : "-",
+                  },
+                ]}
+              />
+            )}
+
             {/* Fish Stock Table */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h5 className="mb-0">
@@ -435,6 +474,7 @@ const FarmerFishStock = () => {
                       <th>Created By</th>
                       <th>Updated By</th>
                       <th>Created At</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
 
@@ -462,12 +502,21 @@ const FarmerFishStock = () => {
                               ? new Date(stock.created_at).toLocaleString("en-IN")
                               : "-"}
                           </td>
-
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary"
+                              onClick={() => setViewStock(stock)}
+                            >
+                              <i className="bi bi-eye me-1" />
+                              View
+                            </button>
+                          </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="12" className="farmer-empty">
+                        <td colSpan="13" className="farmer-empty">
                           No fish stock entries found.
                         </td>
                       </tr>

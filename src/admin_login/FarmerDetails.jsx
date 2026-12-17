@@ -6,6 +6,7 @@ import "../css/FarmerDetails.css";
 
 import AdminHeader from "./AdminHeader";
 import AdminLeftNav from "./AdminLeftNav";
+import DetailsModal from "../components/Modal/DetailsModal";
 import { apiClient } from "../api";
 
 // Date formatting
@@ -32,6 +33,7 @@ const FarmerDetails = () => {
   const [farmers, setFarmers] = useState([]);
   const [farmersLoading, setFarmersLoading] = useState(false);
   const [farmersError, setFarmersError] = useState("");
+  const [viewFarmer, setViewFarmer] = useState(null);
 
   // Fetch Farmers API
   const fetchFarmers = useCallback(async () => {
@@ -148,6 +150,30 @@ const FarmerDetails = () => {
               </Alert>
             )}
 
+            {viewFarmer && (
+              <DetailsModal
+                title="Farmer Details"
+                onClose={() => setViewFarmer(null)}
+                details={[
+                  { label: "ID", value: viewFarmer.id },
+                  { label: "Farmer Name", value: viewFarmer.farmer_name },
+                  { label: "Reg No", value: viewFarmer.reg_no },
+                  { label: "Mobile", value: viewFarmer.mobile_num },
+                  { label: "Block", value: viewFarmer.block },
+                  { label: "District", value: viewFarmer.district },
+                  { label: "Status", value: viewFarmer.status },
+                  { label: "FAR ID", value: viewFarmer.far_id },
+                  { label: "Aadhar", value: viewFarmer.adhar_num },
+                  { label: "Group Name", value: viewFarmer.grp_name },
+                  { label: "Group Reg No", value: viewFarmer.grp_reg_no },
+                  { label: "Group Members", value: viewFarmer.grp_mem_no },
+                  { label: "Address", value: viewFarmer.far_address },
+                  { label: "Remark", value: viewFarmer.remark },
+                  { label: "Updated By", value: viewFarmer.updated_by },
+                ]}
+              />
+            )}
+
             {/* Loading */}
             {farmersLoading ? (
               <div className="farmer-loading" role="status">
@@ -181,6 +207,7 @@ const FarmerDetails = () => {
                       <th>Address</th>
                       <th>Remark</th>
                       <th>Updated By</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
 
@@ -216,6 +243,16 @@ const FarmerDetails = () => {
                           <td>{farmer.far_address ?? "-"}</td>
                           <td>{farmer.remark ?? "-"}</td>
                           <td>{farmer.updated_by ?? "-"}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary"
+                              onClick={() => setViewFarmer(farmer)}
+                            >
+                              <i className="bi bi-eye me-1" />
+                              View
+                            </button>
+                          </td>
 
                         </tr>
                       ))
@@ -223,7 +260,7 @@ const FarmerDetails = () => {
                     ) : (
 
                       <tr>
-                        <td colSpan="15" className="farmer-empty">
+                        <td colSpan="16" className="farmer-empty">
                           No farmer details found.
                         </td>
                       </tr>
