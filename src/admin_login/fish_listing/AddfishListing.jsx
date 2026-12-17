@@ -7,6 +7,7 @@ import "../../css/FarmerDetails.css";
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
 import Modal from "../../components/Modal/Modal";
+import DetailsModal from "../../components/Modal/DetailsModal";
 import { apiClient } from "../../api";
 
 const FISH_API_URL = "fish-listings/";
@@ -39,6 +40,7 @@ const AddFishListing = () => {
   const [formData, setFormData] = useState(initialForm);
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [viewFish, setViewFish] = useState(null);
 
   // Selected fish IDs for bulk delete
   const [selectedIds, setSelectedIds] = useState([]);
@@ -557,6 +559,44 @@ const AddFishListing = () => {
               </Modal>
             )}
 
+            {viewFish && (
+              <DetailsModal
+                title="Fish Listing Details"
+                onClose={() => setViewFish(null)}
+                details={[
+                  { label: "ID", value: viewFish.id },
+                  { label: "Fish Name", value: viewFish.fish_name },
+                  { label: "Water Type", value: viewFish.water_type },
+                  { label: "Grade", value: viewFish.grade },
+                  {
+                    label: "Price / KG",
+                    value:
+                      viewFish.price_per_kg !== undefined &&
+                      viewFish.price_per_kg !== null
+                        ? `₹${viewFish.price_per_kg}`
+                        : "-",
+                  },
+                  {
+                    label: "Quantity (KG)",
+                    value: viewFish.available_quantity_kg,
+                  },
+                  { label: "Status", value: viewFish.status },
+                  {
+                    label: "Active",
+                    value: viewFish.is_active ? "Yes" : "No",
+                  },
+                  { label: "Created By", value: viewFish.created_by },
+                  { label: "Updated By", value: viewFish.updated_by },
+                  {
+                    label: "Created At",
+                    value: viewFish.created_at
+                      ? new Date(viewFish.created_at).toLocaleString("en-IN")
+                      : "-",
+                  },
+                ]}
+              />
+            )}
+
             {/* Fish Listings Table */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h5 className="mb-0">Fish Listings ({fishListings.length})</h5>
@@ -659,6 +699,14 @@ const AddFishListing = () => {
                           </td>
 
                           <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary me-2"
+                              onClick={() => setViewFish(fish)}
+                            >
+                              <i className="bi bi-eye me-1" />
+                              View
+                            </button>
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-primary"

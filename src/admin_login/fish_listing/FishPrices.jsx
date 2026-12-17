@@ -7,6 +7,7 @@ import "../../css/FarmerDetails.css";
 import AdminLeftNav from "../AdminLeftNav";
 import AdminHeader from "../AdminHeader";
 import Modal from "../../components/Modal/Modal";
+import DetailsModal from "../../components/Modal/DetailsModal";
 import { apiClient } from "../../api";
 
 const FISH_PRICES_API_URL = "fish-prices/";
@@ -39,6 +40,7 @@ const FishPrices = () => {
   const [formData, setFormData] = useState(initialForm);
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [viewPrice, setViewPrice] = useState(null);
 
   // Selected price IDs for bulk delete
   const [selectedIds, setSelectedIds] = useState([]);
@@ -534,6 +536,50 @@ const FishPrices = () => {
               </Modal>
             )}
 
+            {viewPrice && (
+              <DetailsModal
+                title="Fish Price Details"
+                onClose={() => setViewPrice(null)}
+                details={[
+                  { label: "ID", value: viewPrice.id },
+                  { label: "Fish Name", value: viewPrice.fish_name },
+                  { label: "Fish Code", value: viewPrice.fish_code },
+                  { label: "Fish Size", value: viewPrice.fish_size },
+                  {
+                    label: "Base Price / KG",
+                    value:
+                      viewPrice.base_price_perkg !== undefined &&
+                      viewPrice.base_price_perkg !== null
+                        ? `₹${viewPrice.base_price_perkg}`
+                        : "-",
+                  },
+                  {
+                    label: "Buyer Price / KG",
+                    value:
+                      viewPrice.buyer_price_perkg !== undefined &&
+                      viewPrice.buyer_price_perkg !== null
+                        ? `₹${viewPrice.buyer_price_perkg}`
+                        : "-",
+                  },
+                  { label: "Date", value: viewPrice.date },
+                  { label: "Created By", value: viewPrice.created_by },
+                  { label: "Updated By", value: viewPrice.updated_by },
+                  {
+                    label: "Created At",
+                    value: viewPrice.created_at
+                      ? new Date(viewPrice.created_at).toLocaleString("en-IN")
+                      : "-",
+                  },
+                  {
+                    label: "Updated At",
+                    value: viewPrice.updated_at
+                      ? new Date(viewPrice.updated_at).toLocaleString("en-IN")
+                      : "-",
+                  },
+                ]}
+              />
+            )}
+
             {/* Fish Prices Table */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h5 className="mb-0">
@@ -654,6 +700,14 @@ const FishPrices = () => {
                               : "-"}
                           </td>
                           <td>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary me-2"
+                              onClick={() => setViewPrice(priceItem)}
+                            >
+                              <i className="bi bi-eye me-1" />
+                              View
+                            </button>
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-primary"
