@@ -239,17 +239,7 @@ const HomeDetails = () => {
           <div className="dashboard-body dashboard-main-container">
             <div className="farmer-page-header">
               <h1 className="page-title">Homepage Statistics</h1>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  resetForm();
-                  setIsFormModalOpen(true);
-                }}
-              >
-                <i className="bi bi-plus-lg me-1" />
-                Add Statistics
-              </button>
+             
             </div>
 
             {error && (

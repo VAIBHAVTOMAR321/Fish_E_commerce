@@ -60,7 +60,7 @@ function normalizeListing(raw, index) {
   };
 }
 
-function Shop({ cart, onAddToCart }) {
+function Shop({ cart = [], onAddToCart = () => {} }) {
   const [searchParams] = useSearchParams();
   const selectedSpecies = searchParams.get("species") || "";
   const searchQuery = searchParams.get("search") || "";
@@ -190,7 +190,11 @@ function Shop({ cart, onAddToCart }) {
     );
   }, [filteredListings, selectedSpecies]);
 
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const safeCart = Array.isArray(cart) ? cart : [];
+  const cartCount = safeCart.reduce(
+    (total, item) => total + (Number(item?.quantity) || 0),
+    0
+  );
 
   const renderListings = (items) => (
     <div className="marketplace-grid">
@@ -200,7 +204,7 @@ function Shop({ cart, onAddToCart }) {
           listing={listing}
           onAddToCart={onAddToCart}
           cartQuantity={
-            cart.find((item) => item.listingId === listing.id)?.quantity || 0
+            safeCart.find((item) => item.listingId === listing.id)?.quantity || 0
           }
         />
       ))}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -18,10 +18,12 @@ import {
   Users,
   Waves,
 } from "lucide-react";
-import MarketplaceFishCard from "../components/MarketplaceFishCard";
+import Shop from "./Shop.jsx";
 import { categories as fishCategories } from "../data/products.js";
-import { getCart, getDeliveries, getListings, getUsers } from "../utils/store";
 import "../pages/home.css";
+
+const HOMEPAGE_STATS_API_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/homepage-statistics/";
 
 const heroSlides = [
   {
@@ -106,7 +108,7 @@ const shoppingSteps = [
   {
     icon: CreditCard,
     title: "Confirm your order",
-    text: "Provide buyer and delivery details to place an order in the demo.",
+    text: "Provide buyer and delivery details to place an order.",
     link: "/cart",
     linkText: "Review checkout",
   },
@@ -119,29 +121,67 @@ const shoppingSteps = [
   },
 ];
 
-function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
+function extractHomepageStats(responseData) {
+  const raw = responseData?.data ?? responseData;
+
+  if (Array.isArray(raw)) {
+    return raw.find((item) => item?.is_active) || raw[0] || null;
+  }
+  if (Array.isArray(raw?.results)) {
+    return raw.results.find((item) => item?.is_active) || raw.results[0] || null;
+  }
+  if (Array.isArray(raw?.data)) {
+    return raw.data.find((item) => item?.is_active) || raw.data[0] || null;
+  }
+  if (raw && typeof raw === "object" && "fish_listings" in raw) {
+    return raw;
+  }
+
+  return null;
+}
+
+function Home({ onLogin, onRegister, onAddToCart = () => {}, cart = [] }) {
   const [activeSlide, setActiveSlide] = useState(0);
-  const listings = getListings() || [];
-  const deliveries = getDeliveries() || [];
-  const users = getUsers() || [];
-  const cartItems = Array.isArray(cart) ? cart : getCart();
-  const cartListingCount = Array.isArray(cartItems) ? cartItems.length : 0;
-  const visibleListings = listings.filter(
-    (listing) =>
-      Number(listing.qty) > 0 &&
-      !["Rejected", "Expired", "Sold out"].includes(listing.status),
-  );
-  const speciesCount = new Set(listings.map((listing) => listing.species)).size;
-  const totalStock = listings.reduce(
-    (total, listing) => total + Number(listing.qty || 0),
-    0,
-  );
-  const stats = [
-    { value: listings.length.toLocaleString("en-IN"), label: "Fish listings", icon: Fish },
-    { value: users.length.toLocaleString("en-IN"), label: "Farmers & partners", icon: Building2 },
-    { value: speciesCount.toLocaleString("en-IN"), label: "Species represented", icon: Waves },
-    { value: `${totalStock.toLocaleString("en-IN")} kg`, label: "Listed fish stock", icon: HandCoins },
-  ];
+  const [homeStats, setHomeStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState("");
+
+  const cartItems = Array.isArray(cart) ? cart : [];
+
+  const fetchHomepageStatistics = useCallback(async () => {
+    setStatsLoading(true);
+    setStatsError("");
+
+    try {
+      const response = await fetch(HOMEPAGE_STATS_API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const responseData = await response.json().catch(() => null);
+
+      if (!response.ok || responseData?.status === false) {
+        throw new Error(
+          responseData?.message ||
+            `Failed to fetch homepage statistics (${response.status})`
+        );
+      }
+
+      setHomeStats(extractHomepageStats(responseData));
+    } catch (err) {
+      console.error("Home Statistics Fetch Error:", err);
+      setStatsError(err.message || "Unable to load homepage statistics.");
+      setHomeStats(null);
+    } finally {
+      setStatsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchHomepageStatistics();
+  }, [fetchHomepageStatistics]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -149,6 +189,37 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
     }, 5500);
     return () => clearInterval(timer);
   }, []);
+
+  const stats = homeStats
+    ? [
+        {
+          value: Number(homeStats.fish_listings).toLocaleString("en-IN"),
+          label: "Fish listings",
+          icon: Fish,
+        },
+        {
+          value: Number(homeStats.farmers_partners).toLocaleString("en-IN"),
+          label: "Farmers & partners",
+          icon: Building2,
+        },
+        {
+          value: Number(homeStats.species_represented).toLocaleString("en-IN"),
+          label: "Species represented",
+          icon: Waves,
+        },
+        {
+          value: `${Number(homeStats.listed_fish_stock_kg).toLocaleString(
+            "en-IN",
+            {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }
+          )} kg`,
+          label: "Listed fish stock",
+          icon: HandCoins,
+        },
+      ]
+    : [];
 
   return (
     <main className="department-home">
@@ -165,8 +236,13 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
         </div>
         <div className="container-xl dept-hero-inner">
           <div className="dept-hero-copy">
-            <div className="dept-eyebrow"><span /> FRESHWATER FISHERIES · UTTARAKHAND</div>
-            <h1>Healthy waters.<br />Thriving <em>fisheries.</em></h1>
+            <div className="dept-eyebrow">
+              <span /> FRESHWATER FISHERIES · UTTARAKHAND
+            </div>
+            <h1>
+              Healthy waters.<br />
+              Thriving <em>fisheries.</em>
+            </h1>
             <p>
               Supporting fish farmers, strengthening rural livelihoods and
               promoting responsible fisheries across the Himalayan state.
@@ -175,21 +251,37 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
               <Link className="dept-button dept-button-light" to="/categories">
                 Explore fish species <ArrowRight size={16} />
               </Link>
-              <button className="dept-button dept-button-outline" type="button" onClick={onLogin}>
+              <button
+                className="dept-button dept-button-outline"
+                type="button"
+                onClick={onLogin}
+              >
                 Open fisheries dashboard <ArrowUpRight size={15} />
               </button>
             </div>
             <div className="dept-hero-tags">
-              <span><Waves size={15} /> Himalayan rivers</span>
-              <span><Fish size={15} /> Freshwater aquaculture</span>
-              <span><Sprout size={15} /> Sustainable livelihoods</span>
+              <span>
+                <Waves size={15} /> Himalayan rivers
+              </span>
+              <span>
+                <Fish size={15} /> Freshwater aquaculture
+              </span>
+              <span>
+                <Sprout size={15} /> Sustainable livelihoods
+              </span>
             </div>
           </div>
           <div className="dept-slide-caption" aria-live="polite">
-            <span className="dept-caption-mark"><Waves size={17} /></span>
+            <span className="dept-caption-mark">
+              <Waves size={17} />
+            </span>
             <span>{heroSlides[activeSlide].label}</span>
           </div>
-          <div className="dept-slide-controls" role="tablist" aria-label="Department highlights">
+          <div
+            className="dept-slide-controls"
+            role="tablist"
+            aria-label="Department highlights"
+          >
             {heroSlides.map((slide, index) => (
               <button
                 key={slide.image}
@@ -208,7 +300,9 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
         <div className="container-xl dept-trust-grid">
           {marketplaceBenefits.map(({ icon: Icon, title, text }) => (
             <article className="dept-trust-item" key={title}>
-              <span><Icon size={18} /></span>
+              <span>
+                <Icon size={18} />
+              </span>
               <div>
                 <strong>{title}</strong>
                 <small>{text}</small>
@@ -218,28 +312,43 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
         </div>
       </section>
 
-      <section className="dept-stats-section" aria-label="Fisheries dashboard snapshot">
+      <section
+        className="dept-stats-section"
+        aria-label="Fisheries dashboard snapshot"
+      >
         <div className="container-xl">
           <div className="dept-stats-heading">
             <div>
               <span className="dept-section-kicker">FISHERIES AT A GLANCE</span>
               <h2>Activity across the network</h2>
             </div>
-            <span className="dept-data-note">Dashboard snapshot · demonstration data</span>
+            {homeStats?.updated_at && (
+              <span className="dept-data-note">
+                Updated{" "}
+                {new Date(homeStats.updated_at).toLocaleDateString("en-IN")}
+              </span>
+            )}
           </div>
-          <div className="dept-stats-grid">
-            {stats.map(({ value, label, icon: Icon }) => (
-              <article className="dept-stat-card" key={label}>
-                <span className="dept-stat-icon"><Icon size={20} /></span>
-                <strong>{value}</strong>
-                <span>{label}</span>
-              </article>
-            ))}
-          </div>
-          <p className="dept-delivery-note">
-            <span className="dept-status-dot" />
-            {deliveries.length.toLocaleString("en-IN")} deliveries tracked in the fisheries dashboard
-          </p>
+
+          {statsLoading ? (
+            <p className="dept-delivery-note">Loading statistics...</p>
+          ) : statsError ? (
+            <p className="dept-delivery-note">{statsError}</p>
+          ) : stats.length > 0 ? (
+            <div className="dept-stats-grid">
+              {stats.map(({ value, label, icon: Icon }) => (
+                <article className="dept-stat-card" key={label}>
+                  <span className="dept-stat-icon">
+                    <Icon size={20} />
+                  </span>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="dept-delivery-note">No statistics available.</p>
+          )}
         </div>
       </section>
 
@@ -265,64 +374,49 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
                 <img src={category.image} alt="" loading="lazy" />
                 <span>{category.count}</span>
                 <strong>{category.name}</strong>
-                <small>Browse listings <ArrowRight size={13} /></small>
+                <small>
+                  Browse listings <ArrowRight size={13} />
+                </small>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="dept-species-section">
-        <div className="container-xl">
-          <div className="dept-section-heading">
-            <div>
-              <span className="dept-section-kicker">FRESHWATER SPECIES</span>
-              <h2>Fish available to order</h2>
-              <p>Browse every fish and life-stage listing. Orders require at least 50 kg per listing.</p>
-            </div>
-            <div className="dept-section-actions">
-              <Link className="dept-text-link" to="/categories">
-                View fish directory <ArrowUpRight size={16} />
-              </Link>
-              <Link className="dept-cart-link" to="/cart" aria-label={`View cart with ${cartListingCount} listings`}>
-                <ShoppingCart size={15} /> View cart <span>{cartListingCount}</span>
-              </Link>
-            </div>
-          </div>
-          {visibleListings.length ? (
-            <div className="dept-market-grid">
-              {visibleListings.map((listing) => (
-                <MarketplaceFishCard
-                  key={listing.id}
-                  listing={listing}
-                  onAddToCart={onAddToCart}
-                  cartQuantity={cartItems.find((item) => item.listingId === listing.id)?.quantity || 0}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="dept-no-listings">There are no fish listings available to order at the moment.</p>
-          )}
-        </div>
-      </section>
+      <Shop cart={cartItems} onAddToCart={onAddToCart} />
 
       <section className="dept-partner-banner">
         <div className="container-xl dept-partner-inner">
           <div className="dept-partner-copy">
-            <span className="dept-section-kicker">A MARKETPLACE THAT GROWS WITH YOU</span>
+            <span className="dept-section-kicker">
+              A MARKETPLACE THAT GROWS WITH YOU
+            </span>
             <h2>Are you a fish farmer or fisheries partner?</h2>
             <p>
               Explore the farmer and partner workspace to manage listings,
               connect with buyers and support Uttarakhand fisheries.
             </p>
-            <button className="dept-button dept-button-primary" type="button" onClick={onRegister}>
+            <button
+              className="dept-button dept-button-primary"
+              type="button"
+              onClick={onRegister}
+            >
               Join as a partner <ArrowUpRight size={16} />
             </button>
           </div>
           <div className="dept-partner-steps" aria-label="Partner workspace steps">
-            <div><strong>01</strong><span>Set up your profile</span></div>
-            <div><strong>02</strong><span>Manage fish listings</span></div>
-            <div><strong>03</strong><span>Coordinate orders</span></div>
+            <div>
+              <strong>01</strong>
+              <span>Set up your profile</span>
+            </div>
+            <div>
+              <strong>02</strong>
+              <span>Manage fish listings</span>
+            </div>
+            <div>
+              <strong>03</strong>
+              <span>Coordinate orders</span>
+            </div>
           </div>
         </div>
       </section>
@@ -339,10 +433,14 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
           <div className="dept-service-grid">
             {initiatives.map(({ icon: Icon, title, text, link, linkText }) => (
               <article className="dept-service-card" key={title}>
-                <span><Icon size={21} /></span>
+                <span>
+                  <Icon size={21} />
+                </span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <Link to={link}>{linkText} <ArrowRight size={14} /></Link>
+                <Link to={link}>
+                  {linkText} <ArrowRight size={14} />
+                </Link>
               </article>
             ))}
           </div>
@@ -353,25 +451,37 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
         <div className="container-xl">
           <div className="dept-section-heading dept-how-heading">
             <div>
-              <span className="dept-section-kicker">SIMPLE · CONVENIENT · CONNECTED</span>
+              <span className="dept-section-kicker">
+                SIMPLE · CONVENIENT · CONNECTED
+              </span>
               <h2>How ordering works</h2>
               <p>From exploring current listings to following order updates.</p>
             </div>
           </div>
           <div className="dept-how-grid">
-            {shoppingSteps.map(({ icon: Icon, title, text, link, linkText }, index) => (
-              <article className="dept-how-card" key={title}>
-                <strong className="dept-how-number">{String(index + 1).padStart(2, "0")}</strong>
-                <span className="dept-how-icon"><Icon size={19} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {link === "/app/orders" ? (
-                  <button type="button" onClick={onLogin}>{linkText} <ArrowRight size={13} /></button>
-                ) : (
-                  <Link to={link}>{linkText} <ArrowRight size={13} /></Link>
-                )}
-              </article>
-            ))}
+            {shoppingSteps.map(
+              ({ icon: Icon, title, text, link, linkText }, index) => (
+                <article className="dept-how-card" key={title}>
+                  <strong className="dept-how-number">
+                    {String(index + 1).padStart(2, "0")}
+                  </strong>
+                  <span className="dept-how-icon">
+                    <Icon size={19} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  {link === "/app/orders" ? (
+                    <button type="button" onClick={onLogin}>
+                      {linkText} <ArrowRight size={13} />
+                    </button>
+                  ) : (
+                    <Link to={link}>
+                      {linkText} <ArrowRight size={13} />
+                    </Link>
+                  )}
+                </article>
+              )
+            )}
           </div>
         </div>
       </section>
@@ -381,23 +491,35 @@ function Home({ onLogin, onRegister, onAddToCart, cart = [] }) {
           <div>
             <span className="dept-section-kicker">ORDER SUPPORT</span>
             <h2>Need to check an order?</h2>
-            <p>Sign in to the fisheries workspace to review buyer orders and delivery updates.</p>
+            <p>
+              Sign in to the fisheries workspace to review buyer orders and
+              delivery updates.
+            </p>
           </div>
-          <button className="dept-button dept-button-light" type="button" onClick={onLogin}>
+          <button
+            className="dept-button dept-button-light"
+            type="button"
+            onClick={onLogin}
+          >
             Open fisheries dashboard <ArrowUpRight size={15} />
           </button>
         </div>
       </section>
 
-     
-
       <section className="dept-contact-banner">
         <div className="container-xl dept-contact-inner">
-          <div className="dept-contact-icon"><MapPinned size={22} /></div>
+          <div className="dept-contact-icon">
+            <MapPinned size={22} />
+          </div>
           <div>
-            <span className="dept-section-kicker">CONNECT WITH THE DEPARTMENT</span>
+            <span className="dept-section-kicker">
+              CONNECT WITH THE DEPARTMENT
+            </span>
             <h2>Building a resilient fisheries sector together.</h2>
-            <p>For guidance on fish farming, department services and fisheries programmes in Uttarakhand.</p>
+            <p>
+              For guidance on fish farming, department services and fisheries
+              programmes in Uttarakhand.
+            </p>
           </div>
           <Link className="dept-button dept-button-primary" to="/contact">
             Contact the department <ArrowUpRight size={16} />

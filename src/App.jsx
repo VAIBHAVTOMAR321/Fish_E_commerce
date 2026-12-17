@@ -53,7 +53,7 @@ import FishPrices from "./admin_login/fish_listing/FishPrices";
 
 function App() {
   return (
-    <Router>
+    <Router basename="/fisheriesecommerce">
       <AppContent />
     </Router>
   );
