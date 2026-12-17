@@ -86,6 +86,12 @@ const menuItems = [
       path: "/HomeDetails",
       active: true,
     },
+     {
+      icon: <FaTachometerAlt />,
+      label: "Fish Prices",
+      path: "/FishPrices",
+      active: true,
+    },
 
 
 
