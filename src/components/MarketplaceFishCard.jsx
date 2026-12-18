@@ -144,9 +144,6 @@ export default function MarketplaceFishCard({
           <span>/ kg</span>
           <small>{totalQty} kg available</small>
         </div>
-        {fishMeta.credit && (
-          <span className="market-image-credit">Photo: {fishMeta.credit}</span>
-        )}
         <div className="market-buy-row">
           <label>
             <span className="visually-hidden">

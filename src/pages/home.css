@@ -959,8 +959,6 @@ a.product-title{
 .market-fish-price > strong { color: #183f49; font: 800 21px Manrope, sans-serif; }
 .market-fish-price > span { color: #87958f; font-size: 10px; }
 .market-fish-price > small { margin-left: auto; color: #6b837a; font-size: 9px; }
-.market-image-credit { display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; color: #87968f; font-size: 8px; text-decoration: none; }
-.market-image-credit:hover { color: #087f7a; text-decoration: underline; }
 .market-buy-row { display: flex; gap: 8px; margin-top: 12px; }
 .market-buy-row label { display: flex; min-width: 96px; align-items: center; gap: 5px; padding: 0 8px; border: 1px solid #dfe8e2; border-radius: 5px; color: #698078; font-size: 10px; }
 .market-buy-row input { width: 100%; min-width: 0; padding: 9px 0; border: 0; outline: 0; color: #234a4d; background: transparent; font-size: 11px; }
