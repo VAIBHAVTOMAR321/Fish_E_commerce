@@ -16,6 +16,16 @@ const FISH_API_URL = "fish-listings/";
 const FISH_MEDIA_BASE_URL =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media";
 
+const FISH_SIZE_OPTIONS = [
+  { id: "63", label: "Brown Trout (brotr) - Yearling", value: "Yearling" },
+  { id: "62", label: "Catla (catla) - Brooder", value: "Brooder" },
+  { id: "61", label: "Rainbow Trout (raito) - Brooder", value: "Brooder" },
+  { id: "60", label: "Brown Trout (brotdr) - Yearling", value: "Yearling" },
+  { id: "59", label: "Rainbow Trout (raitro) - Fingerling", value: "Fingerling" },
+  { id: "58", label: "Golden Carp (golcar) - Fingerling", value: "Fingerling" },
+  { id: "57", label: "Rohu (rohu) - Yearling", value: "Yearling" },
+];
+
 const getFishImageUrl = (value) => {
   if (!value) return "";
 
@@ -45,6 +55,9 @@ const getFishImageUrl = (value) => {
 const initialForm = {
   fish_name: "",
   water_type: "freshwater",
+  fish_size_preset: "",
+  fish_size: "",
+  is_custom_size: false,
   grade: "A",
   price_per_kg: "",
   available_quantity_kg: "",
@@ -113,6 +126,7 @@ const AddFishListing = () => {
         fish.id,
         fish.fish_name,
         fish.water_type,
+        fish.fish_size,
         fish.grade,
         fish.price_per_kg,
         fish.available_quantity_kg,
@@ -194,7 +208,7 @@ const AddFishListing = () => {
     } finally {
       setLoading(false);
     }
-  }, [apiClient]);
+  }, []);
 
   useEffect(() => {
     fetchFishListings();
@@ -212,6 +226,31 @@ const AddFishListing = () => {
           : type === "file"
           ? files?.[0] || null
           : value,
+    }));
+  };
+
+  // Handle Fish Size Select Change ("__other__" enables custom input)
+  const handleSizeSelectChange = (event) => {
+    const selectedId = event.target.value;
+
+    if (selectedId === "__other__") {
+      setFormData((prev) => ({
+        ...prev,
+        fish_size_preset: "__other__",
+        is_custom_size: true,
+        fish_size: FISH_SIZE_OPTIONS.some((opt) => opt.value === prev.fish_size)
+          ? ""
+          : prev.fish_size,
+      }));
+      return;
+    }
+
+    const matched = FISH_SIZE_OPTIONS.find((opt) => opt.id === selectedId);
+    setFormData((prev) => ({
+      ...prev,
+      fish_size_preset: selectedId,
+      is_custom_size: false,
+      fish_size: matched ? matched.value : "",
     }));
   };
 
@@ -236,6 +275,7 @@ const AddFishListing = () => {
       ...(editId !== null ? { id: editId } : {}),
       fish_name: formData.fish_name.trim(),
       water_type: formData.water_type,
+      fish_size: formData.fish_size.trim(),
       grade: formData.grade,
       price_per_kg: String(formData.price_per_kg),
       available_quantity_kg: String(formData.available_quantity_kg),
@@ -332,12 +372,26 @@ const AddFishListing = () => {
   // Edit Fish Listing
   const handleEdit = (fish) => {
     const resolvedImageUrl = getFishImageUrl(fish.fish_image);
+    const existingSize = String(fish.fish_size || "").trim();
+    const matchedPreset = FISH_SIZE_OPTIONS.find(
+      (opt) =>
+        opt.value.toLowerCase() === existingSize.toLowerCase() ||
+        opt.label.toLowerCase() === existingSize.toLowerCase()
+    );
+    const hasCustomSize = Boolean(existingSize && !matchedPreset);
 
     setEditId(fish.id);
 
     setFormData({
       fish_name: fish.fish_name || "",
       water_type: fish.water_type || "freshwater",
+      fish_size_preset: matchedPreset
+        ? matchedPreset.id
+        : hasCustomSize
+        ? "__other__"
+        : "",
+      fish_size: existingSize,
+      is_custom_size: hasCustomSize,
       grade: fish.grade || "A",
       price_per_kg: fish.price_per_kg ?? "",
       available_quantity_kg: fish.available_quantity_kg ?? "",
@@ -508,6 +562,36 @@ const AddFishListing = () => {
                         <option value="saltwater">Saltwater</option>
                         <option value="brackish">Brackish</option>
                       </select>
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Fish Size</label>
+                      <select
+                        name="fish_size_preset"
+                        className="form-select"
+                        value={formData.fish_size_preset}
+                        onChange={handleSizeSelectChange}
+                      >
+                        <option value="">-- Choose a species --</option>
+                        {FISH_SIZE_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                        <option value="__other__">Other (Type custom size)</option>
+                      </select>
+
+                      {formData.is_custom_size && (
+                        <input
+                          type="text"
+                          name="fish_size"
+                          className="form-control mt-2"
+                          placeholder="Type custom fish size (e.g. 500g - 1kg)"
+                          value={formData.fish_size}
+                          onChange={handleChange}
+                          required
+                        />
+                      )}
                     </div>
 
                     <div className="col-md-6">
@@ -685,6 +769,7 @@ const AddFishListing = () => {
                   },
                   { label: "Fish Name", value: viewFish.fish_name },
                   { label: "Water Type", value: viewFish.water_type },
+                  { label: "Fish Size", value: viewFish.fish_size || "-" },
                   { label: "Grade", value: viewFish.grade },
                   {
                     label: "Price / KG",
@@ -720,7 +805,7 @@ const AddFishListing = () => {
               title="Add & Manage Fish Listings"
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
-              searchPlaceholder="Search fish name, grade, creator..."
+              searchPlaceholder="Search fish name, size, grade, creator..."
               filterValue={statusFilter}
               onFilterChange={setStatusFilter}
               filterLabel="Status"
@@ -774,6 +859,7 @@ const AddFishListing = () => {
                       </th>
                       <th>Fish Name</th>
                       <th>Water Type</th>
+                      <th>Fish Size</th>
                       <th>Grade</th>
                       <th>Price / KG</th>
                       <th>Quantity (KG)</th>
@@ -801,6 +887,7 @@ const AddFishListing = () => {
 
                           <td>{fish.fish_name ?? "-"}</td>
                           <td>{fish.water_type ?? "-"}</td>
+                          <td>{fish.fish_size ?? "-"}</td>
                           <td>{fish.grade ?? "-"}</td>
                           <td>₹{fish.price_per_kg ?? "-"}</td>
                           <td>{fish.available_quantity_kg ?? "-"}</td>
@@ -844,7 +931,7 @@ const AddFishListing = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="12" className="farmer-empty">
+                        <td colSpan="13" className="farmer-empty">
                           {fishListings.length > 0
                             ? "No fish listings match your search or filter."
                             : "No fish listings found."}

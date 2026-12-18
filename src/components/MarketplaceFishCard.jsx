@@ -5,6 +5,19 @@ import { getFishImage } from "../data/fishImages";
 const FISH_MEDIA_BASE_URL =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media/fish_listings/";
 
+const UNAVAILABLE_STATUSES = new Set([
+  "unavailable",
+  "sold_out",
+  "sold out",
+  "out_of_stock",
+  "out of stock",
+  "expired",
+  "rejected",
+  "inactive",
+  "pending",
+  "draft",
+]);
+
 function resolveImageUrl(fishImage, fallbackImage) {
   if (typeof fishImage === "string" && fishImage.trim()) {
     const trimmed = fishImage.trim();
@@ -24,6 +37,14 @@ function formatWaterLabel(waterType, fallback = "Freshwater") {
   return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
 }
 
+function formatStatusLabel(statusValue) {
+  const cleaned = String(statusValue || "available")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  if (!cleaned) return "Available";
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+}
+
 export default function MarketplaceFishCard({
   listing = {},
   onAddToCart = () => {},
@@ -36,8 +57,16 @@ export default function MarketplaceFishCard({
     listing.water_type || listing.category,
     "Freshwater"
   );
+  const fishSizeLabel = String(
+    listing.fish_size ?? listing.fishSize ?? ""
+  ).trim();
   const gradeLabel = listing.grade ? `Grade ${listing.grade}` : "";
-  const totalQty = Number(listing.available_quantity_kg ?? listing.qty ?? 0) || 0;
+  const sizeAndGradeLabel =
+    [fishSizeLabel, gradeLabel].filter(Boolean).join(" · ") ||
+    String(listing.size || "").trim();
+
+  const totalQty =
+    Number(listing.available_quantity_kg ?? listing.qty ?? 0) || 0;
   const available = Math.max(0, totalQty - Number(cartQuantity || 0));
 
   const rawPrice =
@@ -58,20 +87,30 @@ export default function MarketplaceFishCard({
 
   const fishMeta = getFishImage(speciesName) || {};
   const imageSrc = resolveImageUrl(listing.fish_image, fishMeta.image);
-  const statusLower = String(listing.status || "available").toLowerCase();
-  const isActiveListing =
-    listing.is_active !== false &&
-    !["unavailable", "sold out", "sold_out", "expired", "rejected"].includes(
-      statusLower
-    );
-  const canOrder = isActiveListing && available >= 50;
+
+  const statusNormalized = String(listing.status || "available")
+    .trim()
+    .toLowerCase();
+  const isStatusUnavailable =
+    listing.is_active === false || UNAVAILABLE_STATUSES.has(statusNormalized);
+  const hasQuantity = available > 0;
+  const canOrder = !isStatusUnavailable && hasQuantity;
+
+  const minAllowedQty = Math.min(50, available);
+  const selectedQty = hasQuantity
+    ? Math.min(Math.max(quantity, minAllowedQty), available)
+    : 0;
 
   return (
-    <article className="market-fish-card">
+    <article
+      className={`market-fish-card ${
+        canOrder ? "is-available" : "is-unavailable"
+      }`}
+    >
       <div className="market-fish-image">
         <img
           src={imageSrc}
-          alt={[speciesName, gradeLabel || listing.size].filter(Boolean).join(" ")}
+          alt={[speciesName, sizeAndGradeLabel].filter(Boolean).join(" - ")}
           loading="lazy"
           onError={(e) => {
             if (fishMeta.image && e.currentTarget.src !== fishMeta.image) {
@@ -83,16 +122,16 @@ export default function MarketplaceFishCard({
       </div>
       <div className="market-fish-info">
         <div className="market-fish-meta">
-          <span>{gradeLabel || waterLabel}</span>
+          <span>{fishSizeLabel || gradeLabel || waterLabel}</span>
           <span>
             {listing.hours > 0
               ? `${listing.hours}h freshness`
-              : formatWaterLabel(listing.status || "available")}
+              : formatStatusLabel(listing.status)}
           </span>
         </div>
         <h3>{speciesName}</h3>
-        {(gradeLabel || listing.size) && (
-          <div className="market-fish-size">{gradeLabel || listing.size}</div>
+        {sizeAndGradeLabel && (
+          <div className="market-fish-size">{sizeAndGradeLabel}</div>
         )}
         <div className="market-fish-location">
           <MapPin size={13} /> {locationName}
@@ -115,34 +154,46 @@ export default function MarketplaceFishCard({
             </span>
             <input
               type="number"
-              min="50"
-              max={available}
-              step="10"
-              value={Math.min(quantity, Math.max(50, available))}
+              min={minAllowedQty || 1}
+              max={Math.max(1, available)}
+              step={available >= 50 ? 10 : 1}
+              value={selectedQty}
               disabled={!canOrder}
               onChange={(event) => {
                 const next = Number(event.target.value);
-                setQuantity(next >= 50 ? Math.min(next, available) : 50);
+                if (!Number.isFinite(next)) return;
+                setQuantity(
+                  Math.min(Math.max(next, minAllowedQty), available)
+                );
               }}
             />
             <span>kg</span>
           </label>
-          <button
-            type="button"
-            disabled={!canOrder}
-            onClick={() =>
-              onAddToCart(listing, Math.min(quantity, available))
-            }
-          >
-            <ShoppingCart size={15} /> {canOrder ? "Add to cart" : "Unavailable"}
-          </button>
+          {canOrder ? (
+            <button
+              type="button"
+              onClick={() => onAddToCart(listing, selectedQty)}
+            >
+              <ShoppingCart size={15} /> Add to cart
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="market-unavailable-btn"
+              disabled
+            >
+              Unavailable
+            </button>
+          )}
         </div>
         <small className="market-minimum-note">
           {canOrder
-            ? "Minimum order 50 kg"
-            : available > 0
-            ? "Stock below 50 kg minimum"
-            : "No stock available"}
+            ? available >= 50
+              ? "Minimum order 50 kg"
+              : `Up to ${available} kg available`
+            : !hasQuantity
+            ? "No quantity available"
+            : "Listing unavailable"}
         </small>
       </div>
     </article>

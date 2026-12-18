@@ -54,6 +54,7 @@ function normalizeListing(raw, index) {
   const fish_name = String(raw.fish_name ?? "").trim() || "Unnamed Fish";
   const water_type = String(raw.water_type ?? "freshwater").trim();
   const grade = String(raw.grade ?? "").trim();
+  const fish_size = String(raw.fish_size ?? "").trim();
   const price_per_kg =
     raw.price_per_kg !== undefined && raw.price_per_kg !== null
       ? String(raw.price_per_kg).trim()
@@ -74,7 +75,9 @@ function normalizeListing(raw, index) {
   const numericPrice = parsePositiveNumber(price_per_kg, 0);
   const numericQty = parsePositiveNumber(available_quantity_kg, 0);
   const category = formatWaterType(water_type);
-  const size = grade ? `Grade ${grade}` : "";
+  const size =
+    [fish_size, grade ? `Grade ${grade}` : ""].filter(Boolean).join(" · ") ||
+    "";
   const supplier = created_by || "Verified Seller";
 
   return {
@@ -83,6 +86,7 @@ function normalizeListing(raw, index) {
     fish_name,
     water_type,
     grade,
+    fish_size,
     price_per_kg,
     available_quantity_kg,
     fish_image,
@@ -97,6 +101,7 @@ function normalizeListing(raw, index) {
     species: fish_name,
     category,
     size,
+    fishSize: fish_size,
     price: numericPrice,
     pricePerKg: numericPrice,
     formattedPrice: `₹${numericPrice.toLocaleString("en-IN", {
@@ -163,22 +168,19 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
 
   const availableListings = useMemo(() => {
     const uniqueListings = new Map();
-    const unavailableStatuses = new Set([
+    const hiddenStatuses = new Set([
       "rejected",
       "expired",
       "sold out",
       "sold_out",
-      "unavailable",
       "inactive",
     ]);
 
     listings.forEach((listing) => {
-      const isAvailable =
-        listing.is_active &&
-        Number(listing.qty) > 0 &&
-        !unavailableStatuses.has(listing.status);
+      const isVisibleListing =
+        listing.is_active && !hiddenStatuses.has(listing.status);
 
-      if (isAvailable) {
+      if (isVisibleListing) {
         uniqueListings.set(listing.id, listing);
       }
     });
@@ -205,6 +207,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
         listing.fish_name,
         listing.water_type,
         listing.grade,
+        listing.fish_size,
         listing.price_per_kg,
         listing.available_quantity_kg,
         listing.status,
@@ -281,15 +284,15 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
             <span className="dept-section-kicker">CURRENT FARMER LISTINGS</span>
             <h2>
               {selectedSpecies
-                ? `All fish · ${filteredListings.length} available listings`
-                : `${filteredListings.length} available ${
+                ? `All fish · ${filteredListings.length} listings`
+                : `${filteredListings.length} ${
                     filteredListings.length === 1 ? "listing" : "listings"
                   }`}
             </h2>
             <p>
               {selectedSpecies
-                ? `${selectedSpecies} listings appear first, followed by other available fish.`
-                : "Listings show each fish grade, price per kg, supplying source and current quantity."}
+                ? `${selectedSpecies} listings appear first, followed by other fish listings.`
+                : "Listings show each fish size, grade, price per kg, supplying source and current quantity."}
             </p>
           </div>
 
@@ -298,7 +301,7 @@ function Shop({ cart = [], onAddToCart = () => {} }) {
             <span className="visually-hidden">Search available fish</span>
             <input
               type="search"
-              placeholder="Search fish, grade, water type or source"
+              placeholder="Search fish, size, grade, water type or source"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

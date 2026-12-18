@@ -981,7 +981,12 @@ a.product-title{
   font-weight: 800;
 }
 .market-buy-row button:hover, .market-checkout-button:hover { background: #086c67; }
-.market-buy-row button:disabled { cursor: not-allowed; background: #a7b5af; }
+.market-buy-row button:disabled {
+  cursor: not-allowed;
+  color: #f8faf9;
+  background: #a7b5af;
+  opacity: 1;
+}
 .market-minimum-note { display: block; margin-top: 7px; color: #899791; font-size: 8px; }
 .dept-no-listings { padding: 28px; border: 1px dashed #dce8df; color: #748782; background: #f7faf7; font-size: 12px; text-align: center; }
 .marketplace-page { min-height: 70vh; background: #f7f9f6; }

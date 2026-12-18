@@ -16,11 +16,20 @@ const FISH_PRICES_API_URL = "fish-prices/";
 
 const FISH_SPECIES_API_URL = "fish-species/";
 
+const getTodayDateString = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const initialForm = {
   fish_name: "",
   fish_code: "",
   fish_size: "",
   base_price_perkg: "",
+  date: getTodayDateString(),
 };
 
 const FishPrices = () => {
@@ -120,7 +129,7 @@ const FishPrices = () => {
       console.error("Fetch Fish Species Error:", err);
       setFishSpeciesList([]);
     }
-  }, [apiClient]);
+  }, []);
 
   // GET: Fetch Fish Prices
   const fetchFishPrices = useCallback(async () => {
@@ -166,7 +175,7 @@ const FishPrices = () => {
     } finally {
       setLoading(false);
     }
-  }, [apiClient]);
+  }, []);
 
   useEffect(() => {
     fetchFishPrices();
@@ -204,7 +213,10 @@ const FishPrices = () => {
 
   // Reset Form
   const resetForm = () => {
-    setFormData(initialForm);
+    setFormData({
+      ...initialForm,
+      date: getTodayDateString(),
+    });
     setEditId(null);
   };
 
@@ -221,6 +233,7 @@ const FishPrices = () => {
       fish_code: formData.fish_code.trim(),
       fish_size: formData.fish_size.trim(),
       base_price_perkg: formattedPrice,
+      date: formData.date || getTodayDateString(),
     };
   };
 
@@ -286,6 +299,9 @@ const FishPrices = () => {
       fish_code: priceItem.fish_code || "",
       fish_size: priceItem.fish_size || "",
       base_price_perkg: priceItem.base_price_perkg ?? "",
+      date: priceItem.date
+        ? String(priceItem.date).slice(0, 10)
+        : getTodayDateString(),
     });
 
     setError("");
@@ -522,6 +538,18 @@ const FishPrices = () => {
                         required
                       />
                     </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Date *</label>
+                      <input
+                        type="date"
+                        name="date"
+                        className="form-control"
+                        value={formData.date}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div className="d-flex gap-2 mt-4">
@@ -606,50 +634,50 @@ const FishPrices = () => {
             )}
 
             {/* Fish Prices Table */}
-              <AdminTableToolbar
-                title="Fish Prices"
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                searchPlaceholder="Search fish name, code, creator..."
-                filterValue={fishSizeFilter}
-                onFilterChange={setFishSizeFilter}
-                filterLabel="Fish size"
-                filterOptions={fishSizeOptions}
-                resultCount={filteredFishPrices.length}
-                totalCount={totalPricesCount}
-                showCount={false}
-                actionLabel="Add Fish Price"
-                onAction={() => {
-                  resetForm();
-                  setIsFormModalOpen(true);
-                }}
-                secondaryActions={
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={() => {
-                        fetchFishPrices();
-                        fetchFishSpecies();
-                      }}
-                      disabled={loading}
-                    >
-                      <i className="bi bi-arrow-clockwise me-1" />
-                      Refresh
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={handleDelete}
-                      disabled={deleting || selectedIds.length === 0}
-                    >
-                      {deleting
-                        ? "Deleting..."
-                        : `Delete Selected (${selectedIds.length})`}
-                    </button>
-                  </>
-                }
-              />
+            <AdminTableToolbar
+              title="Fish Prices"
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search fish name, code, creator..."
+              filterValue={fishSizeFilter}
+              onFilterChange={setFishSizeFilter}
+              filterLabel="Fish size"
+              filterOptions={fishSizeOptions}
+              resultCount={filteredFishPrices.length}
+              totalCount={totalPricesCount}
+              showCount={false}
+              actionLabel="Add Fish Price"
+              onAction={() => {
+                resetForm();
+                setIsFormModalOpen(true);
+              }}
+              secondaryActions={
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary"
+                    onClick={() => {
+                      fetchFishPrices();
+                      fetchFishSpecies();
+                    }}
+                    disabled={loading}
+                  >
+                    <i className="bi bi-arrow-clockwise me-1" />
+                    Refresh
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={handleDelete}
+                    disabled={deleting || selectedIds.length === 0}
+                  >
+                    {deleting
+                      ? "Deleting..."
+                      : `Delete Selected (${selectedIds.length})`}
+                  </button>
+                </>
+              }
+            />
 
             {loading ? (
               <div className="farmer-loading">
