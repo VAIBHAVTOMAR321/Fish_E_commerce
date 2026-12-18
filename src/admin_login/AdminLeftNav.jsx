@@ -76,6 +76,12 @@ const AdminLeftNav = ({
       path: "/FishPrices",
       active: true,
     },
+      {
+      icon: <FaUsers />,
+      label: "Vehicle Registration",
+      path: "/VehicleRegistration",
+      active: true,
+    },
   ];
 
   return (

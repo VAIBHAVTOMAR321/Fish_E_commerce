@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -19,11 +19,18 @@ import {
   Waves,
 } from "lucide-react";
 import Shop from "./Shop.jsx";
-import { categories as fishCategories } from "../data/products.js";
+import { categories as staticFishCategories } from "../data/products.js";
+import { getFishImage } from "../data/fishImages.js";
 import "../pages/home.css";
 
 const HOMEPAGE_STATS_API_URL =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/homepage-statistics/";
+
+const FISH_LISTINGS_API_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
+
+const FISH_MEDIA_BASE_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media/fish_listings/";
 
 const heroSlides = [
   {
@@ -121,6 +128,44 @@ const shoppingSteps = [
   },
 ];
 
+function slugify(value) {
+  return String(value || "fish")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function resolveFishImage(fishImage, speciesName, fallbackStaticImage) {
+  if (typeof fishImage === "string" && fishImage.trim()) {
+    const trimmed = fishImage.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    const cleaned = trimmed
+      .replace(/^\/?media\/fish_listings\//i, "")
+      .replace(/^\/?fish_listings\//i, "")
+      .replace(/^\/+/, "");
+    return `${FISH_MEDIA_BASE_URL}${cleaned}`;
+  }
+
+  const fishMeta = getFishImage(speciesName);
+  return fishMeta?.image || fallbackStaticImage || "";
+}
+
+function extractRawListings(responseData) {
+  if (Array.isArray(responseData)) return responseData;
+
+  const payload = responseData?.data ?? responseData;
+
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.results)) return payload.results;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (payload && typeof payload === "object" && "fish_name" in payload) {
+    return [payload];
+  }
+
+  return [];
+}
+
 function extractHomepageStats(responseData) {
   const raw = responseData?.data ?? responseData;
 
@@ -145,6 +190,10 @@ function Home({ onLogin, onRegister, onAddToCart = () => {}, cart = [] }) {
   const [homeStats, setHomeStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState("");
+
+  const [speciesListings, setSpeciesListings] = useState([]);
+  const [speciesLoading, setSpeciesLoading] = useState(true);
+  const [speciesError, setSpeciesError] = useState("");
 
   const cartItems = Array.isArray(cart) ? cart : [];
 
@@ -179,9 +228,41 @@ function Home({ onLogin, onRegister, onAddToCart = () => {}, cart = [] }) {
     }
   }, []);
 
+  const fetchSpeciesListings = useCallback(async () => {
+    setSpeciesLoading(true);
+    setSpeciesError("");
+
+    try {
+      const response = await fetch(FISH_LISTINGS_API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const responseData = await response.json().catch(() => null);
+
+      if (!response.ok || responseData?.status === false) {
+        throw new Error(
+          responseData?.message ||
+            `Failed to fetch fish listings (${response.status})`
+        );
+      }
+
+      setSpeciesListings(extractRawListings(responseData));
+    } catch (err) {
+      console.error("Home Browse Species Fetch Error:", err);
+      setSpeciesError(err.message || "Unable to load fish species.");
+      setSpeciesListings([]);
+    } finally {
+      setSpeciesLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchHomepageStatistics();
-  }, [fetchHomepageStatistics]);
+    fetchSpeciesListings();
+  }, [fetchHomepageStatistics, fetchSpeciesListings]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -189,6 +270,57 @@ function Home({ onLogin, onRegister, onAddToCart = () => {}, cart = [] }) {
     }, 5500);
     return () => clearInterval(timer);
   }, []);
+
+  const dynamicSpeciesCards = useMemo(() => {
+    const staticMap = new Map(
+      (Array.isArray(staticFishCategories) ? staticFishCategories : []).map(
+        (cat) => [String(cat.name || "").toLowerCase(), cat]
+      )
+    );
+
+    const grouped = new Map();
+
+    speciesListings.forEach((raw, index) => {
+      const isActive = raw.is_active !== undefined ? Boolean(raw.is_active) : true;
+      const statusLower = String(raw.status ?? "available").toLowerCase();
+      if (!isActive || ["rejected", "expired", "inactive"].includes(statusLower)) {
+        return;
+      }
+
+      const name = String(raw.fish_name ?? raw.species ?? "").trim();
+      if (!name) return;
+
+      const key = name.toLowerCase();
+      const matchedStatic = staticMap.get(key);
+      const resolvedImage = resolveFishImage(
+        raw.fish_image ?? raw.image,
+        name,
+        matchedStatic?.image
+      );
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          slug: matchedStatic?.slug || `${slugify(name)}-${raw.id ?? index + 1}`,
+          name,
+          image: resolvedImage,
+          listingCount: 0,
+        });
+      }
+
+      const entry = grouped.get(key);
+      if (resolvedImage && (!entry.image || raw.fish_image)) {
+        entry.image = resolvedImage;
+      }
+      entry.listingCount += 1;
+    });
+
+    return [...grouped.values()].map((item) => ({
+      ...item,
+      count: `${item.listingCount} ${
+        item.listingCount === 1 ? "listing" : "listings"
+      }`,
+    }));
+  }, [speciesListings]);
 
   const stats = homeStats
     ? [
@@ -364,22 +496,41 @@ function Home({ onLogin, onRegister, onAddToCart = () => {}, cart = [] }) {
               View fish directory <ArrowUpRight size={16} />
             </Link>
           </div>
-          <div className="dept-category-grid">
-            {fishCategories.map((category) => (
-              <Link
-                className="dept-category-card"
-                key={category.slug}
-                to={`/shop?species=${encodeURIComponent(category.name)}`}
-              >
-                <img src={category.image} alt="" loading="lazy" />
-                <span>{category.count}</span>
-                <strong>{category.name}</strong>
-                <small>
-                  Browse listings <ArrowRight size={13} />
-                </small>
-              </Link>
-            ))}
-          </div>
+
+          {speciesLoading ? (
+            <p className="dept-delivery-note">Loading fish species...</p>
+          ) : speciesError ? (
+            <p className="dept-delivery-note">{speciesError}</p>
+          ) : dynamicSpeciesCards.length > 0 ? (
+            <div className="dept-category-grid">
+              {dynamicSpeciesCards.map((category) => (
+                <Link
+                  className="dept-category-card"
+                  key={category.slug}
+                  to={`/shop?species=${encodeURIComponent(category.name)}`}
+                >
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      const fallback = getFishImage(category.name)?.image;
+                      if (fallback && e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                  />
+                  <span>{category.count}</span>
+                  <strong>{category.name}</strong>
+                  <small>
+                    Browse listings <ArrowRight size={13} />
+                  </small>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="dept-delivery-note">No fish species available.</p>
+          )}
         </div>
       </section>
 

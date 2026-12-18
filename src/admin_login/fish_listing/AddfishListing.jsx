@@ -51,6 +51,7 @@ const initialForm = {
   status: "available",
   is_active: true,
   fish_image: null,
+  existing_image_url: "",
 };
 
 const AddFishListing = () => {
@@ -68,6 +69,7 @@ const AddFishListing = () => {
 
   // Form states
   const [formData, setFormData] = useState(initialForm);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [editId, setEditId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [viewFish, setViewFish] = useState(null);
@@ -76,6 +78,16 @@ const AddFishListing = () => {
 
   // Selected fish IDs for bulk delete
   const [selectedIds, setSelectedIds] = useState([]);
+
+  // Sync preview image whenever formData.fish_image or existing_image_url changes
+  useEffect(() => {
+    if (formData.fish_image instanceof File) {
+      const objectUrl = URL.createObjectURL(formData.fish_image);
+      setPreviewUrl(objectUrl);
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+    setPreviewUrl(formData.existing_image_url || "");
+  }, [formData.fish_image, formData.existing_image_url]);
 
   const statusOptions = useMemo(
     () =>
@@ -206,6 +218,7 @@ const AddFishListing = () => {
   // Reset Form
   const resetForm = () => {
     setFormData(initialForm);
+    setPreviewUrl("");
     setEditId(null);
 
     const fileInput = document.getElementById("fish_image");
@@ -228,16 +241,13 @@ const AddFishListing = () => {
       available_quantity_kg: String(formData.available_quantity_kg),
       status: formData.status,
       is_active: Boolean(formData.is_active),
-      fish_image: null,
     };
 
     if (hasImage) {
       const multipartData = new FormData();
 
       Object.entries(payload).forEach(([key, value]) => {
-        if (key !== "fish_image") {
-          multipartData.append(key, String(value));
-        }
+        multipartData.append(key, String(value));
       });
 
       multipartData.append("fish_image", formData.fish_image);
@@ -245,7 +255,13 @@ const AddFishListing = () => {
       return { body: multipartData, isMultipart: true };
     }
 
-    return { body: JSON.stringify(payload), isMultipart: false };
+    return {
+      body: JSON.stringify({
+        ...payload,
+        ...(editId === null ? { fish_image: null } : {}),
+      }),
+      isMultipart: false,
+    };
   };
 
   // POST: Create / PUT: Update Fish Listing
@@ -315,6 +331,8 @@ const AddFishListing = () => {
 
   // Edit Fish Listing
   const handleEdit = (fish) => {
+    const resolvedImageUrl = getFishImageUrl(fish.fish_image);
+
     setEditId(fish.id);
 
     setFormData({
@@ -326,7 +344,13 @@ const AddFishListing = () => {
       status: fish.status || "available",
       is_active: Boolean(fish.is_active),
       fish_image: null,
+      existing_image_url: resolvedImageUrl,
     });
+
+    const fileInput = document.getElementById("fish_image");
+    if (fileInput) {
+      fileInput.value = "";
+    }
 
     setError("");
     setSuccess("");
@@ -450,7 +474,10 @@ const AddFishListing = () => {
             {isFormModalOpen && (
               <Modal
                 title={editId ? "Update Fish Listing" : "Add Fish Listing"}
-                onClose={() => setIsFormModalOpen(false)}
+                onClose={() => {
+                  resetForm();
+                  setIsFormModalOpen(false);
+                }}
                 className="fish-listing-modal"
               >
                 <form onSubmit={handleSubmit}>
@@ -553,6 +580,27 @@ const AddFishListing = () => {
                         accept="image/*"
                         onChange={handleChange}
                       />
+                      {previewUrl && (
+                        <div className="mt-2">
+                          <img
+                            src={previewUrl}
+                            alt={formData.fish_name || "Fish preview"}
+                            style={{
+                              width: "100%",
+                              maxWidth: "220px",
+                              maxHeight: "150px",
+                              objectFit: "cover",
+                              borderRadius: "8px",
+                              border: "1px solid #dee2e6",
+                            }}
+                          />
+                          <div className="form-text text-break">
+                            {formData.fish_image instanceof File
+                              ? `New file: ${formData.fish_image.name}`
+                              : previewUrl}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="col-md-6 d-flex align-items-center">
@@ -668,38 +716,38 @@ const AddFishListing = () => {
             )}
 
             {/* Fish Listings Table */}
-              <AdminTableToolbar
-                title="Add & Manage Fish Listings"
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                searchPlaceholder="Search fish name, grade, creator..."
-                filterValue={statusFilter}
-                onFilterChange={setStatusFilter}
-                filterLabel="Status"
-                filterOptions={statusOptions}
-                resultCount={filteredFishListings.length}
-                totalCount={fishListings.length}
-                showCount={false}
-                actionLabel="Add Fish Listing"
-                onAction={() => {
-                  resetForm();
-                  setIsFormModalOpen(true);
-                }}
-                secondaryActions={
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={handleDelete}
-                      disabled={deleting || selectedIds.length === 0}
-                    >
-                      {deleting
-                        ? "Deleting..."
-                        : `Delete Selected (${selectedIds.length})`}
-                    </button>
-                  </>
-                }
-              />
+            <AdminTableToolbar
+              title="Add & Manage Fish Listings"
+              searchTerm={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search fish name, grade, creator..."
+              filterValue={statusFilter}
+              onFilterChange={setStatusFilter}
+              filterLabel="Status"
+              filterOptions={statusOptions}
+              resultCount={filteredFishListings.length}
+              totalCount={fishListings.length}
+              showCount={false}
+              actionLabel="Add Fish Listing"
+              onAction={() => {
+                resetForm();
+                setIsFormModalOpen(true);
+              }}
+              secondaryActions={
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={handleDelete}
+                    disabled={deleting || selectedIds.length === 0}
+                  >
+                    {deleting
+                      ? "Deleting..."
+                      : `Delete Selected (${selectedIds.length})`}
+                  </button>
+                </>
+              }
+            />
 
             {loading ? (
               <div className="farmer-loading">
