@@ -7,7 +7,7 @@ import "./Login.css";
 
 // Role values must match the backend `role` field exactly.
 const roles = [
-  { value: "farmer", label: "Farmer & Vendor" },
+  // { value: "farmer", label: "Farmer & Vendor" },
   { value: "inventory", label: "Inventory Manager (Warehouse)" },
   { value: "district-admin", label: "District Admin" },
   { value: "delivery", label: "Delivery" },
@@ -16,11 +16,10 @@ const roles = [
 ];
 
 // Redirect by the role returned in the login response.
-// district-admin has no dedicated dashboard yet, so it uses the admin
-// dashboard; delivery uses the existing deliveries workspace.
+// Redirect by the role returned in the login response.
 const ROLE_REDIRECTS = {
   admin: "/AdminDashBoard",
-  "district-admin": "/AdminDashBoard",
+  "district-admin": "/DistrictDashBoard",
   farmer: "/FarmarDashBoard",
   inventory: "/InventoryDashBoard",
   delivery: "/DeliveryOrders",
