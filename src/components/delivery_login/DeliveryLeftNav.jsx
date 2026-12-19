@@ -59,7 +59,13 @@ const menuItems = [
     {
       icon: <FaTruck />,
       label: "Dashboard",
-      path: "/app/deliveries",
+      path: "/DeliveryDashBoard",
+      active: true,
+    },
+      {
+      icon: <FaTruck />,
+      label: "My Orders",
+      path: "/DeliveryOrders",
       active: true,
     },
 
@@ -92,7 +98,7 @@ const menuItems = [
       >
         <div className="sidebar-header">
           <div className="logo-container">
-            <div className="logo"><span className="role-brand-mark"><FaTruck /></span><span className="role-logo-text">Delivery Operations</span>
+            <div className="logo"><span className="role-brand-mark"><FaTruck /></span><span className="role-logo-text">Delivery</span>
              
               {/* <span className="logo-text"><img src={BRLogo} alt="text"></img></span> */}
             </div>
