@@ -41,6 +41,7 @@ import AdminDashBoard from "./admin_login/AdminDashBoard";
 import FarmarDashBoard from "./farmer_login/FarmarDashBoard";
 import InventoryDashBoard from "./Inventory_manager/InventoryDashBoard";
 import FishBuyerDashBoard from "./fish_buyer/FishBuyerDashBoard";
+import DeliveryDashBoard from "./components/delivery_login/DeliveryDashBoard";
 import FarmerDetails from "./admin_login/FarmerDetails";
 import AddFishListing from "./admin_login/fish_listing/AddfishListing";
 import InventoryFarmerStock from "./Inventory_manager/InventoryFarmerStock";
@@ -50,6 +51,7 @@ import FarmerFishStock from "./admin_login/fish_listing/FarmerFishStock";
 import HomeDetails from "./admin_login/fish_listing/HomeDetails";
 import FishPrices from "./admin_login/fish_listing/FishPrices";
 import VehicleRegistration from "./admin_login/fish_listing/VehicleRegistration";
+import DeliveryOrders from "./components/delivery_login/DeliveryOrders";
 
 
 function App() {
@@ -90,6 +92,7 @@ function AppContent() {
     "/FarmarDashBoard",
     "/InventoryDashBoard",
     "/FishBuyerDashBoard",
+    "/DeliveryDashBoard",
     "/FarmerDetails",
     "/AddFishListing",
     "/InventoryFarmers",
@@ -98,7 +101,8 @@ function AppContent() {
     "/FarmerFishStock",
     "/HomeDetails",
     "/FishPrices",
-    "/VehicleRegistration"
+    "/VehicleRegistration",
+    "/DeliveryOrders"
   ]);
 
 
@@ -117,6 +121,7 @@ function AppContent() {
     "/FarmarDashBoard",
     "/InventoryDashBoard",
     "/FishBuyerDashBoard",
+    "/DeliveryDashBoard",
     "/FarmerDetails",
     "/AddFishListing",
     "/InventoryFarmers",
@@ -125,7 +130,8 @@ function AppContent() {
     "/FarmerFishStock",
     "/HomeDetails",
     "/FishPrices",
-    "/VehicleRegistration"
+    "/VehicleRegistration",
+    "/DeliveryOrders"
   ]);
 
 
@@ -157,6 +163,7 @@ function AppContent() {
         <Route path="/FarmarDashBoard" element={<FarmarDashBoard />} />
         <Route path="/InventoryDashBoard" element={<InventoryDashBoard />} />
         <Route path="/FishBuyerDashBoard" element={<FishBuyerDashBoard />} />
+        <Route path="/DeliveryDashBoard" element={<DeliveryDashBoard />} />
         <Route path="/FarmerDetails" element={<FarmerDetails />} />
         <Route path="/AddFishListing" element={<AddFishListing />} />
         <Route path="/InventoryFarmers" element={<InventoryFarmers />} />
@@ -166,6 +173,7 @@ function AppContent() {
         <Route path="/HomeDetails" element={<HomeDetails />} />
         <Route path="/FishPrices" element={<FishPrices />} />
         <Route path="/VehicleRegistration" element={<VehicleRegistration />} />
+        <Route path="/DeliveryOrders" element={<DeliveryOrders />} />
         
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>

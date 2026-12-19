@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Container, Card, Button, Row, Col, Alert } from "react-bootstrap";
 
 
-import "../assets/css/adminleftnav.css";
+import "../../assets/css/adminleftnav.css"
 
 import { useNavigate } from "react-router-dom";
 import DeliveryHeader from "./DeliveryHeader";
