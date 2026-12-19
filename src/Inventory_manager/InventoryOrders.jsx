@@ -29,6 +29,8 @@ import "./InventoryOrders.css";
 
 const STOCK_URL = "inventory/fish-stock/";
 const ORDERS_URL = "fish-orders/";
+const VEHICLE_DETAILS_URL = "vehicle-details/";
+const BATCH_TRANSPORT_URL = "fish-orders/batch-transportation/";
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const money = (v) =>
   new Intl.NumberFormat("en-IN", {
@@ -74,6 +76,9 @@ export default function InventoryOrders() {
   const [stockRows, setStockRows] = useState([]);
   const [orders, setOrders] = useState([]);
   const [farmers, setFarmers] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [transportSaving, setTransportSaving] = useState(false);
+  const [transportForm, setTransportForm] = useState({ driverId: "", vehicleId: "", dispatchDate: todayISO(), expectedDeliveryDate: "", deliveryStatus: "dispatched", remarks: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -107,12 +112,13 @@ export default function InventoryOrders() {
     setLoading(true);
     setError("");
     try {
-      const [stockRes, orderRes, farmerRes] = await Promise.all([
+      const [stockRes, orderRes, farmerRes, vehicleRes] = await Promise.all([
         apiClient.get(STOCK_URL, { headers: { Accept: "application/json" } }),
         apiClient.get(ORDERS_URL, { headers: { Accept: "application/json" } }),
         apiClient.get("farmers-fish-stock/", {
           headers: { Accept: "application/json" },
         }),
+        apiClient.get(VEHICLE_DETAILS_URL, { headers: { Accept: "application/json" } }),
       ]);
       if (stockRes.data?.status === false)
         throw new Error(
@@ -124,6 +130,7 @@ export default function InventoryOrders() {
         );
       setStockRows(rowsFrom(stockRes.data));
       setOrders(rowsFrom(orderRes.data));
+      setVehicles(rowsFrom(vehicleRes.data).filter((v) => v.is_active !== false));
       setFarmers(
         rowsFrom(farmerRes.data).map(({ password, ...farmer }) => farmer),
       );
@@ -366,6 +373,72 @@ export default function InventoryOrders() {
       setSaving(false);
     }
   };
+  const assignTransportation = async () => {
+    if (!placedGroup?.batchNo) return;
+    const driver = vehicles.find((v) => String(v.id) === String(transportForm.driverId));
+    const vehicle = vehicles.find((v) => String(v.id) === String(transportForm.vehicleId));
+    if (!driver || !vehicle) {
+      setError("Please select both a delivery partner and a vehicle.");
+      return;
+    }
+    if (!transportForm.dispatchDate || !transportForm.expectedDeliveryDate) {
+      setError("Please select dispatch and expected delivery dates.");
+      return;
+    }
+    setTransportSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await apiClient.put(BATCH_TRANSPORT_URL, {
+        batch_no: placedGroup.batchNo,
+        driver_id: driver.driver_id,
+        driver_name: driver.driver_contractor_name,
+        driver_mobile: driver.mobile_number,
+        vehicle_registration_no: vehicle.vehicle_registration_no,
+        vehicle_type: vehicle.vehicle_type || vehicle.vehicle_type_name || "Vehicle",
+        dispatch_date: transportForm.dispatchDate,
+        expected_delivery_date: transportForm.expectedDeliveryDate,
+        delivery_status: transportForm.deliveryStatus,
+        transportation_remarks: transportForm.remarks,
+      }, { headers: { Accept: "application/json" } });
+      if (response.data?.status === false) throw new Error(response.data.message || "Could not assign delivery partner.");
+      const assignedFields = {
+        driver_id: driver.driver_id,
+        driver_name: driver.driver_contractor_name,
+        driver_mobile: driver.mobile_number,
+        vehicle_registration_no: vehicle.vehicle_registration_no,
+        vehicle_type: vehicle.vehicle_type || vehicle.vehicle_type_name || "Vehicle",
+        dispatch_date: transportForm.dispatchDate,
+        expected_delivery_date: transportForm.expectedDeliveryDate,
+        delivery_status: transportForm.deliveryStatus,
+        transportation_remarks: transportForm.remarks,
+      };
+      setPlacedGroup((current) => current ? ({ ...current, items: current.items.map((item) => ({ ...item, ...assignedFields })) }) : current);
+      setSuccess(response.data?.message || `Delivery partner assigned to ${placedGroup.batchNo}.`);
+      await loadData();
+    } catch (e) {
+      setError(errText(e, "Unable to assign delivery partner."));
+    } finally {
+      setTransportSaving(false);
+    }
+  };
+  const openPlacedGroup = (group) => {
+    const first = group.items[0] || {};
+    const existingDriver = vehicles.find((v) => String(v.driver_id) === String(first.driver_id));
+    const existingVehicle = vehicles.find((v) => String(v.vehicle_registration_no) === String(first.vehicle_registration_no));
+    setTransportForm({
+      driverId: existingDriver ? String(existingDriver.id) : "",
+      vehicleId: existingVehicle ? String(existingVehicle.id) : "",
+      dispatchDate: first.dispatch_date || todayISO(),
+      expectedDeliveryDate: first.expected_delivery_date || "",
+      deliveryStatus: first.delivery_status || "dispatched",
+      remarks: first.transportation_remarks || "",
+    });
+    setEditItem(null);
+    setDetailItem(null);
+    setPlacedGroup(group);
+  };
+
   const toggleOne = (id) =>
     setSelectedIds((old) =>
       old.includes(id) ? old.filter((x) => x !== id) : [...old, id],
@@ -637,13 +710,13 @@ export default function InventoryOrders() {
                           <strong>{money(group.total)}</strong>
                           <Button
                             className="io-view"
-                            onClick={() => { setEditItem(null); setDetailItem(null); setPlacedGroup(group); }}
+                            onClick={() => openPlacedGroup(group)}
                           >
                             <FaEye /> View order
                           </Button>
                         </div>
                         <Badge className="io-status ordered">
-                          Order placed
+                          {group.items[0]?.delivery_status || "Order placed"}
                         </Badge>
                       </Card.Body>
                     </Card>
@@ -692,7 +765,7 @@ export default function InventoryOrders() {
                 </div>
                 <div>
                   <small>STATUS</small>
-                  <strong>Order placed</strong>
+                  <strong>{placedGroup.items[0]?.delivery_status || "Order placed"}</strong>
                 </div>
                 <div>
                   <small>ITEMS</small>
@@ -711,6 +784,41 @@ export default function InventoryOrders() {
                   <strong>{money(placedGroup.total)}</strong>
                 </div>
               </div>
+              <section className="io-transport-panel">
+                <div className="io-transport-heading">
+                  <div><h4>Delivery partner & vehicle</h4><p>Assign a driver and vehicle to this batch.</p></div>
+                  <Badge bg="info">{placedGroup.items[0]?.delivery_status || "Not dispatched"}</Badge>
+                </div>
+                <Row className="g-3">
+                  <Col md={6}>
+                    <Form.Label>Delivery partner / Driver</Form.Label>
+                    <Form.Select value={transportForm.driverId} onChange={(e) => setTransportForm((f) => ({ ...f, driverId: e.target.value }))}>
+                      <option value="">Select driver</option>
+                      {vehicles.map((v) => <option key={`driver-${v.id}`} value={v.id}>{v.driver_contractor_name || v.driver_name || "Driver"} · {v.driver_id} · {v.mobile_number}</option>)}
+                    </Form.Select>
+                  </Col>
+                  <Col md={6}>
+                    <Form.Label>Vehicle registration number</Form.Label>
+                    <Form.Select value={transportForm.vehicleId} onChange={(e) => setTransportForm((f) => ({ ...f, vehicleId: e.target.value }))}>
+                      <option value="">Select vehicle</option>
+                      {vehicles.map((v) => <option key={`vehicle-${v.id}`} value={v.id}>{v.vehicle_registration_no} · {v.vehicle_type || v.vehicle_type_name || "Vehicle"}</option>)}
+                    </Form.Select>
+                  </Col>
+                  <Col md={6}><Form.Label>Dispatch date</Form.Label><Form.Control type="date" value={transportForm.dispatchDate} onChange={(e) => setTransportForm((f) => ({ ...f, dispatchDate: e.target.value }))} /></Col>
+                  <Col md={6}><Form.Label>Expected delivery date</Form.Label><Form.Control type="date" min={transportForm.dispatchDate} value={transportForm.expectedDeliveryDate} onChange={(e) => setTransportForm((f) => ({ ...f, expectedDeliveryDate: e.target.value }))} /></Col>
+                  <Col md={6}><Form.Label>Delivery status</Form.Label><Form.Select value={transportForm.deliveryStatus} onChange={(e) => setTransportForm((f) => ({ ...f, deliveryStatus: e.target.value }))}><option value="dispatched">Dispatched</option><option value="in_transit">In transit</option><option value="reached">Reached</option><option value="delivered">Delivered</option></Form.Select></Col>
+                  <Col md={6}><Form.Label>Transportation remarks</Form.Label><Form.Control value={transportForm.remarks} onChange={(e) => setTransportForm((f) => ({ ...f, remarks: e.target.value }))} placeholder="Enter transportation remarks" /></Col>
+                </Row>
+                <div className="io-transport-current">
+                  <span><b>Driver:</b> {placedGroup.items[0]?.driver_name || "Not assigned"}</span>
+                  <span><b>Mobile:</b> {placedGroup.items[0]?.driver_mobile || "—"}</span>
+                  <span><b>Vehicle:</b> {placedGroup.items[0]?.vehicle_registration_no || "—"}</span>
+                  <span><b>Expected:</b> {dateLabel(placedGroup.items[0]?.expected_delivery_date)}</span>
+                  <span><b>Actual delivery:</b> {dateLabel(placedGroup.items[0]?.actual_delivery_date)}</span>
+                </div>
+                <div className="io-transport-actions"><Button onClick={assignTransportation} disabled={transportSaving || !vehicles.length}>{transportSaving ? <><Spinner size="sm" /> Saving...</> : "Save delivery assignment"}</Button></div>
+                {!vehicles.length && <small className="text-muted">No active drivers or vehicles found in vehicle-details API.</small>}
+              </section>
               <div className="io-batch-list">
                 {placedGroup.items.map((item, index) => (
                   <div className="io-batch-item" key={`${item.id}-${index}`}>
