@@ -1,0 +1,528 @@
+.delivery-orders-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+.delivery-orders-body {
+  padding: 26px 28px 40px !important;
+}
+.delivery-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.delivery-eyebrow {
+  display: inline-block;
+  color: #2875b9;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+  margin-bottom: 7px;
+}
+.delivery-page-heading .page-title {
+  color: #172b4d;
+  font-size: 27px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+.delivery-page-heading p {
+  color: #718096;
+  margin: 0;
+  font-size: 13px;
+}
+.delivery-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 16px;
+  background: #236da9;
+  font-weight: 700;
+  box-shadow: 0 5px 14px #236da926;
+}
+.delivery-refresh-btn:hover,
+.delivery-status-action .btn-primary:hover {
+  background: #195b91;
+}
+.delivery-summary-row {
+  margin-bottom: 20px;
+}
+.delivery-stat-card {
+  height: 100%;
+  border: 1px solid #e8eef5;
+  border-radius: 13px;
+  box-shadow: 0 4px 15px #1c35530a;
+}
+.delivery-stat-card .card-body {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+}
+.delivery-stat-icon {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.delivery-stat-icon.blue {
+  color: #2474b8;
+  background: #e8f3ff;
+}
+.delivery-stat-icon.purple {
+  color: #7655c5;
+  background: #f0ebff;
+}
+.delivery-stat-icon.orange {
+  color: #d8872c;
+  background: #fff3e4;
+}
+.delivery-stat-icon.green {
+  color: #24966a;
+  background: #e7f8f0;
+}
+.delivery-stat-card span {
+  display: block;
+  color: #78869a;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.delivery-stat-card strong {
+  color: #1b2d49;
+  font-size: 23px;
+  line-height: 1.1;
+}
+.delivery-list-card {
+  border: 1px solid #e7edf4;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px #1c35530a;
+}
+.delivery-list-card > .card-body {
+  padding: 21px;
+}
+.delivery-list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 19px;
+}
+.delivery-list-toolbar h2 {
+  color: #1b2e4b;
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+.delivery-list-toolbar p {
+  color: #8793a4;
+  font-size: 12px;
+  margin: 0;
+}
+.delivery-filters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.delivery-search {
+  position: relative;
+  width: 270px;
+}
+.delivery-search svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: #91a0b2;
+  font-size: 13px;
+}
+.delivery-search .form-control {
+  padding-left: 34px;
+}
+.delivery-filters .form-control,
+.delivery-filters .form-select {
+  min-height: 39px;
+  border-color: #e1e8f0;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.delivery-filters > .form-select {
+  width: 155px;
+}
+.delivery-loading,
+.delivery-empty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: #8290a3;
+  font-size: 13px;
+}
+.delivery-loading .spinner-border {
+  color: #2875b9;
+}
+.delivery-empty > div {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #eaf3fc;
+  color: #3981bd;
+  font-size: 24px;
+}
+.delivery-empty h3 {
+  color: #34445c;
+  font-size: 16px;
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+.delivery-empty p {
+  margin: 0;
+}
+.delivery-batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.delivery-batch-card {
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  padding: 17px 18px 15px;
+  background: #fff;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.delivery-batch-card:hover {
+  border-color: #d5e4f2;
+  box-shadow: 0 5px 18px #1c35530b;
+}
+.delivery-batch-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eff3f7;
+}
+.delivery-batch-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.delivery-batch-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #2674b7;
+  background: #eaf4fd;
+  border-radius: 11px;
+  font-size: 17px;
+}
+.delivery-batch-title span,
+.delivery-batch-info span {
+  display: block;
+  color: #8794a6;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+.delivery-batch-title h3 {
+  color: #1e3555;
+  font-size: 17px;
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+.delivery-status-badge {
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: capitalize;
+  letter-spacing: 0.2px;
+}
+.delivery-status-dispatched {
+  background: #eaf3ff;
+  color: #ffffff;
+}
+.delivery-status-in-transit {
+  background: #fff2df;
+  color: #b7771d;
+}
+.delivery-status-out-for-delivery {
+  background: #f0eaff;
+  color: #7350b7;
+}
+.delivery-status-delivered {
+  background: #e6f7ee;
+  color: #ffffff;
+}
+.delivery-status-pending {
+  background: #f0f2f5;
+  color: #ffffff;
+}
+.delivery-batch-info {
+  padding: 15px 0 12px;
+}
+.delivery-batch-info strong {
+  display: block;
+  color: #33445c;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 5px;
+}
+.delivery-batch-info strong svg {
+  color: #7e91a8;
+  font-size: 10px;
+  margin-right: 3px;
+}
+.delivery-batch-info small,
+.delivery-orders-table small {
+  display: block;
+  color: #8a97a8;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.delivery-batch-dates {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding: 10px 12px;
+  background: #f7f9fc;
+  border-radius: 8px;
+  color: #718096;
+  font-size: 11px;
+}
+.delivery-batch-dates svg {
+  color: #7f9ab5;
+  margin-right: 4px;
+}
+.delivery-batch-dates b {
+  color: #3c4c63;
+  font-weight: 700;
+}
+.delivery-batch-value {
+  margin-left: auto;
+}
+.delivery-status-editor {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 14px;
+}
+.delivery-status-control {
+  width: 230px;
+}
+.delivery-status-control .form-label {
+  color: #53647b;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.delivery-status-control .form-select {
+  min-height: 38px;
+  border-color: #dce5ee;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.delivery-status-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.delivery-status-action .btn {
+  min-height: 37px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.delivery-status-action .btn-primary {
+  border: 0;
+  background: #2675b8;
+}
+.delivery-status-action .btn-outline-secondary {
+  color: #53647b;
+  border-color: #d9e2ec;
+}
+.delivery-status-action .btn-outline-secondary:hover {
+  background: #f3f7fb;
+  color: #2e4e70;
+}
+.delivery-status-action .btn span {
+  margin-left: 5px;
+  font-size: 15px;
+  line-height: 0;
+}
+.delivery-locked-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #21865b;
+  background: #eaf8f0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.delivery-orders-table-wrap {
+  margin-top: 16px;
+  border-top: 1px solid #edf1f5;
+  padding-top: 14px;
+}
+.delivery-orders-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.delivery-orders-table-heading h4 {
+  color: #344761;
+  font-size: 13px;
+  font-weight: 800;
+  margin: 0;
+}
+.delivery-orders-table-heading span {
+  color: #8592a3;
+  font-size: 10px;
+}
+.delivery-orders-table {
+  margin: 0;
+  white-space: nowrap;
+}
+.delivery-orders-table thead th {
+  background: #f3f7fb;
+  color: #63748a;
+  border-bottom: 1px solid #e6edf4;
+  padding: 10px 11px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.25px;
+}
+.delivery-orders-table tbody td {
+  color: #45566d;
+  padding: 10px 11px;
+  vertical-align: middle;
+  font-size: 11px;
+  border-color: #eef2f6;
+}
+.delivery-orders-table tbody td strong {
+  color: #344761;
+  font-size: 11px;
+}
+.delivery-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.delivery-location svg {
+  color: #7196b9;
+  font-size: 10px;
+}
+@media (max-width: 991px) {
+  .delivery-orders-body {
+    padding: 20px 17px 32px !important;
+  }
+  .delivery-list-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .delivery-filters {
+    width: 100%;
+  }
+  .delivery-search {
+    flex: 1;
+    width: auto;
+  }
+}
+@media (max-width: 575px) {
+  .delivery-orders-body {
+    padding: 16px 11px 26px !important;
+  }
+  .delivery-page-heading {
+    align-items: flex-start;
+  }
+  .delivery-page-heading .page-title {
+    font-size: 22px;
+  }
+  .delivery-refresh-btn {
+    padding: 9px 11px;
+  }
+  .delivery-refresh-btn span {
+    display: none;
+  }
+  .delivery-stat-card .card-body {
+    gap: 9px;
+    padding: 12px 10px;
+  }
+  .delivery-stat-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 15px;
+  }
+  .delivery-stat-card span {
+    font-size: 10px;
+  }
+  .delivery-stat-card strong {
+    font-size: 19px;
+  }
+  .delivery-list-card > .card-body {
+    padding: 13px 10px;
+  }
+  .delivery-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .delivery-search,
+  .delivery-filters > .form-select {
+    width: 100%;
+  }
+  .delivery-batch-card {
+    padding: 13px 11px;
+  }
+  .delivery-batch-info {
+    row-gap: 13px !important;
+  }
+  .delivery-batch-dates {
+    gap: 9px 13px;
+  }
+  .delivery-batch-value {
+    margin-left: 0;
+  }
+  .delivery-status-editor {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .delivery-status-control {
+    width: 100%;
+  }
+  .delivery-status-action {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .delivery-status-action .btn {
+    flex: 1;
+  }
+  .delivery-locked-note {
+    flex: 1;
+    justify-content: center;
+  }
+  .delivery-batch-title h3 {
+    font-size: 15px;
+  }
+}
