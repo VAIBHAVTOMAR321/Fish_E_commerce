@@ -51,6 +51,7 @@ import FarmerFishStock from "./admin_login/fish_listing/FarmerFishStock";
 import HomeDetails from "./admin_login/fish_listing/HomeDetails";
 import FishPrices from "./admin_login/fish_listing/FishPrices";
 import VehicleRegistration from "./admin_login/fish_listing/VehicleRegistration";
+import DeliveryOrders from "./components/delivery_login/DeliveryOrders";
 
 
 function App() {
@@ -100,7 +101,8 @@ function AppContent() {
     "/FarmerFishStock",
     "/HomeDetails",
     "/FishPrices",
-    "/VehicleRegistration"
+    "/VehicleRegistration",
+    "/DeliveryOrders"
   ]);
 
 
@@ -128,7 +130,8 @@ function AppContent() {
     "/FarmerFishStock",
     "/HomeDetails",
     "/FishPrices",
-    "/VehicleRegistration"
+    "/VehicleRegistration",
+    "/DeliveryOrders"
   ]);
 
 
@@ -170,6 +173,7 @@ function AppContent() {
         <Route path="/HomeDetails" element={<HomeDetails />} />
         <Route path="/FishPrices" element={<FishPrices />} />
         <Route path="/VehicleRegistration" element={<VehicleRegistration />} />
+        <Route path="/DeliveryOrders" element={<DeliveryOrders />} />
         
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>
