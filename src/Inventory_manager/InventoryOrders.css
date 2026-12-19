@@ -781,7 +781,7 @@
 }
 .io-placed-group-card > .card-body > .io-status {
   position: absolute;
-  top:4px;
+  top: 4px;
   right: 10px;
   font-size: 7px;
 }
@@ -906,4 +906,36 @@
   .io-batch-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Keep inventory modals above sidebar/layout overlays and fully interactive */
+.modal.io-detail-modal,
+.modal.io-edit-modal {
+  z-index: 2060 !important;
+  pointer-events: auto !important;
+}
+.modal-backdrop {
+  z-index: 2050 !important;
+}
+.modal.io-detail-modal .modal-dialog,
+.modal.io-edit-modal .modal-dialog,
+.modal.io-detail-modal .modal-content,
+.modal.io-edit-modal .modal-content,
+.modal.io-detail-modal .modal-body,
+.modal.io-edit-modal .modal-body,
+.modal.io-detail-modal .modal-footer,
+.modal.io-edit-modal .modal-footer {
+  pointer-events: auto !important;
+}
+.modal.io-edit-modal input:not(:disabled),
+.modal.io-edit-modal textarea:not(:disabled),
+.modal.io-edit-modal button,
+.modal.io-detail-modal button {
+  pointer-events: auto !important;
+}
+.io-edit-modal .form-control:disabled {
+  opacity: 1;
+  color: #7c8da2;
+  background: #f2f6fb;
+  cursor: not-allowed;
 }
