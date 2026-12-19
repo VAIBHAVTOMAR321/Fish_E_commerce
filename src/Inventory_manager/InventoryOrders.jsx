@@ -168,7 +168,7 @@ export default function InventoryOrders() {
         )
       : pending;
   }, [pending, search]);
-  // Backend `id` is the order-group identifier in the GET response.
+  // Backend `batch_no` groups all items confirmed in the same order.
   const placedGroups = useMemo(() => {
     const q = search.trim().toLowerCase();
     const filtered = q
@@ -216,6 +216,8 @@ export default function InventoryOrders() {
     .reduce((s, r) => s + num(r.total_amount), 0);
 
   const openEdit = (r) => {
+    setDetailItem(null);
+    setPlacedGroup(null);
     setEditItem(r);
     setForm({
       quantity_received: String(r.quantity_received ?? ""),
@@ -340,30 +342,25 @@ export default function InventoryOrders() {
     }
     setSaving(true);
     setError("");
+    setSuccess("");
     try {
       const res = await apiClient.put(
-        STOCK_URL,
+        ORDERS_URL,
         {
           stock_ids: chosen.map((row) => row.id),
           order_date: todayISO(),
         },
         { headers: { Accept: "application/json" } },
       );
-      if (res.data?.status === false)
-        throw new Error(
-          res.data.message || "Could not confirm selected order items.",
-        );
+      if (res.data?.status === false) {
+        throw new Error(res.data.message || "Could not confirm selected orders.");
+      }
       setSelectedIds([]);
       setTab("placed");
-      setSuccess(`${chosen.length} item(s) confirmed successfully.`);
+      setSuccess(res.data?.message || `${chosen.length} item(s) confirmed successfully.`);
       await loadData();
     } catch (e) {
-      setError(
-        errText(
-          e,
-          "Unable to confirm orders. Refresh and verify the selected items.",
-        ),
-      );
+      setError(errText(e, "Unable to confirm selected orders. Please refresh and verify the order status."));
       await loadData();
     } finally {
       setSaving(false);
@@ -597,7 +594,7 @@ export default function InventoryOrders() {
                               </Button>
                               <Button
                                 className="io-view"
-                                onClick={() => setDetailItem(r)}
+                                onClick={() => { setEditItem(null); setPlacedGroup(null); setDetailItem(r); }}
                               >
                                 <FaEye /> View details
                               </Button>
@@ -640,7 +637,7 @@ export default function InventoryOrders() {
                           <strong>{money(group.total)}</strong>
                           <Button
                             className="io-view"
-                            onClick={() => setPlacedGroup(group)}
+                            onClick={() => { setEditItem(null); setDetailItem(null); setPlacedGroup(group); }}
                           >
                             <FaEye /> View order
                           </Button>
@@ -671,6 +668,10 @@ export default function InventoryOrders() {
       </div>
       <Modal
         show={!!placedGroup}
+        container={document.body}
+        backdrop="static"
+        keyboard
+        enforceFocus={false}
         onHide={() => setPlacedGroup(null)}
         centered
         size="xl"
@@ -763,6 +764,10 @@ export default function InventoryOrders() {
       </Modal>
       <Modal
         show={!!detailItem}
+        container={document.body}
+        backdrop="static"
+        keyboard
+        enforceFocus={false}
         onHide={() => setDetailItem(null)}
         centered
         className="io-detail-modal"
@@ -835,6 +840,10 @@ export default function InventoryOrders() {
       </Modal>
       <Modal
         show={!!editItem}
+        container={document.body}
+        backdrop="static"
+        keyboard
+        enforceFocus={false}
         onHide={() => !saving && setEditItem(null)}
         centered
         className="io-edit-modal"
