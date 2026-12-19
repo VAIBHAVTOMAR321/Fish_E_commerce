@@ -56,12 +56,12 @@ const DeliveryLeftNav = ({ sidebarOpen, setSidebarOpen, isMobile, isTablet }) =>
   };
   
 const menuItems = [
-    {
-      icon: <FaTruck />,
-      label: "Dashboard",
-      path: "/DeliveryDashBoard",
-      active: true,
-    },
+    // {
+    //   icon: <FaTruck />,
+    //   label: "Dashboard",
+    //   path: "/DeliveryDashBoard",
+    //   active: true,
+    // },
       {
       icon: <FaTruck />,
       label: "My Orders",

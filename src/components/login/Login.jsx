@@ -23,7 +23,7 @@ const ROLE_REDIRECTS = {
   "district-admin": "/AdminDashBoard",
   farmer: "/FarmarDashBoard",
   inventory: "/InventoryDashBoard",
-  delivery: "/DeliveryDashBoard",
+  delivery: "/DeliveryOrders",
   "fish-buyer": "/FishBuyerDashBoard",
 };
 
