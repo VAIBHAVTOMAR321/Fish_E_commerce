@@ -14,6 +14,7 @@ import {
   FaUserCircle,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth_contax/AuthContax";
 
 const CART_STORAGE_KEY = "fish_buyer_cart";
 
@@ -29,6 +30,7 @@ const getStoredBasketCount = () => {
 
 function FishBuyerHeader({ toggleSidebar, basketCount, onOpenBasket }) {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [storedCount, setStoredCount] = useState(getStoredBasketCount);
 
   const syncBasketCount = useCallback(() => {
@@ -56,7 +58,8 @@ function FishBuyerHeader({ toggleSidebar, basketCount, onOpenBasket }) {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await logout();
     navigate("/", { replace: true });
   };
 

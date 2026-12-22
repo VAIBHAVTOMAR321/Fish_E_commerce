@@ -13,7 +13,7 @@ export default function Modal({ title, children, onClose, className = "" }) {
 
   return (
     <div
-      className="modal-backdrop"
+      className="app-modal-backdrop"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className={`modal-panel ${className}`.trim()} role="dialog" aria-modal="true" aria-label={title}>

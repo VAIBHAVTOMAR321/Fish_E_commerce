@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useCallback, useContext } from 'react';
-import { apiClient, refreshSession } from '../api';
+import { apiClient, refreshSession, setAccessToken } from '../api';
 
 export const AuthContext = createContext(null);
 
@@ -21,6 +21,7 @@ export const AuthProvider = ({ children }) => {
       console.error('Logout API error:', error);
       return null;
     } finally {
+      setAccessToken(null);
       setUser(null);
       setIsAuthenticated(false);
     }

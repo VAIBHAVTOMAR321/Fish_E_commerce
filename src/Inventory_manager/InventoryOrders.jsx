@@ -749,6 +749,7 @@ export default function InventoryOrders() {
         centered
         size="xl"
         className="io-detail-modal io-batch-modal"
+        backdropClassName="io-modal-backdrop"
       >
         <Modal.Header closeButton>
           <Modal.Title>
@@ -879,6 +880,7 @@ export default function InventoryOrders() {
         onHide={() => setDetailItem(null)}
         centered
         className="io-detail-modal"
+        backdropClassName="io-modal-backdrop"
       >
         <Modal.Header closeButton>
           <Modal.Title>Order Item Details</Modal.Title>
@@ -955,6 +957,7 @@ export default function InventoryOrders() {
         onHide={() => !saving && setEditItem(null)}
         centered
         className="io-edit-modal"
+        backdropClassName="io-modal-backdrop"
       >
         <Modal.Header closeButton>
           <Modal.Title>Update Pending Item</Modal.Title>

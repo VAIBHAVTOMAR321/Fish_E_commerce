@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Phone, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { apiClient } from "../../api";
+import { apiClient, setAccessToken } from "../../api";
 import { AuthContext } from "../../auth_contax/AuthContax.jsx";
 import "./Login.css";
 
@@ -74,6 +74,15 @@ export default function Login({ initialRole = "farmer", onSuccess }) {
         );
         return;
       }
+
+      setAccessToken(
+        data.access_token ||
+          data.access ||
+          data.token ||
+          data.data?.access_token ||
+          data.data?.access ||
+          data.data?.token
+      );
 
       const returnedRole = toBackendRole(data.role || role);
       const user = {

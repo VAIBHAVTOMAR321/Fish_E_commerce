@@ -3,11 +3,9 @@ import { Modal, Button, Table, Alert, Form, Spinner, Badge } from "react-bootstr
 import { apiClient } from "../api";
 import { useAuth } from "../auth_contax/AuthContax";
 
-const CUSTOMER_CART_URL =
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/customer-cart/";
+const CUSTOMER_CART_URL = "customer-cart/";
 
-const CUSTOMER_ORDERS_URL =
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/customer-orders/";
+const CUSTOMER_ORDERS_URL = "customer-orders/";
 
 const unwrapCartData = (payload) => {
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
@@ -42,35 +40,11 @@ function CardItems({
   const [success, setSuccess] = useState("");
   const [placedOrder, setPlacedOrder] = useState(null);
 
-  const getAuthConfig = useCallback(
-    (extraHeaders = {}) => {
-      const token =
-        user?.access ||
-        user?.token ||
-        user?.auth_token ||
-        user?.data?.access ||
-        user?.data?.token ||
-        (apiClient?.defaults?.headers?.common?.Authorization
-          ? String(apiClient.defaults.headers.common.Authorization).replace(/^Bearer\s+/i, "")
-          : null);
-
-      return {
-        withCredentials: true,
-        headers: {
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...extraHeaders,
-        },
-      };
-    },
-    [user]
-  );
-
   const fetchCartItems = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient.get(CUSTOMER_CART_URL, getAuthConfig());
+      const response = await apiClient.get(CUSTOMER_CART_URL);
       const resData = response?.data ?? null;
       if (resData?.status === false) {
         throw new Error(resData?.message || "Failed to fetch customer cart.");
@@ -89,7 +63,7 @@ function CardItems({
     } finally {
       setLoading(false);
     }
-  }, [getAuthConfig, onCartChange]);
+  }, [onCartChange]);
 
   useEffect(() => {
     if (show) {
@@ -128,7 +102,7 @@ function CardItems({
       };
 
       await apiClient.delete(CUSTOMER_CART_URL, {
-        ...getAuthConfig({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         data: payload,
       });
 
@@ -157,7 +131,7 @@ function CardItems({
     setBulkDeleting(true);
     try {
       await apiClient.delete(CUSTOMER_CART_URL, {
-        ...getAuthConfig({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         data: { cart_ids: selectedIds },
       });
 
@@ -198,7 +172,7 @@ function CardItems({
           delivery_address: deliveryAddress.trim(),
           district: district.trim(),
         },
-        getAuthConfig({ "Content-Type": "application/json" })
+        { headers: { "Content-Type": "application/json" } }
       );
 
       const resData = response?.data ?? null;

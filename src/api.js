@@ -23,6 +23,12 @@ export const getCookie = (name) => {
 
 export const getCsrfToken = () => getCookie("csrftoken") || CSRF_TOKEN;
 
+let sessionAccessToken = null;
+
+export const setAccessToken = (token) => {
+  sessionAccessToken = token || null;
+};
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -47,6 +53,13 @@ export const refreshSession = () => {
 
 apiClient.interceptors.request.use((config) => {
   const csrfToken = getCsrfToken();
+  const accessToken =
+    getCookie("access_token") ||
+    getCookie("access") ||
+    sessionAccessToken;
+  if (accessToken && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${String(accessToken).replace(/^Bearer\s+/i, "")}`;
+  }
   if (csrfToken && config.method && !["get", "head", "options"].includes(config.method.toLowerCase())) {
     config.headers["X-CSRFToken"] = csrfToken;
   }
