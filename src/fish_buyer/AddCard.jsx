@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Container, Card, Button, Row, Col, Alert, Badge, Spinner, Form } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
-
 import { useAuth } from "../auth_contax/AuthContax";
 import { apiClient } from "../api";
 import FishBuyerLeftNav from "./FishBuyerLeftNav";
 import FishBuyerHeader from "./FishBuyerHeader";
+import CardItems from "./CardItems";
 import "../assets/css/adminleftnav.css";
 import "../assets/css/fishDashboard.css";
 
-const FISH_LISTINGS_API_URL =
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
+const FISH_LISTINGS_API_URL = "fish-listings/";
+const CUSTOMER_CART_API_URL = "customer-cart/";
 
 const BACKEND_MEDIA_BASE =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend";
@@ -23,7 +22,7 @@ const resolveImageUrl = (fishImage) => {
   return `${BACKEND_MEDIA_BASE}/${trimmed}`;
 };
 
-const unwrapListings = (payload) => {
+const unwrapList = (payload) => {
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
   if (Array.isArray(payload?.data?.results)) return payload.data.results;
   if (Array.isArray(payload?.data)) return payload.data;
@@ -33,7 +32,6 @@ const unwrapListings = (payload) => {
 };
 
 const AddCard = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -42,7 +40,10 @@ const AddCard = () => {
 
   const [listings, setListings] = useState([]);
   const [selectedQtyMap, setSelectedQtyMap] = useState({});
-  const [addedCards, setAddedCards] = useState([]);
+  const [cartItems, setCartItems] = useState([]);
+  const [showBasketModal, setShowBasketModal] = useState(false);
+
+  const [addingId, setAddingId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -75,7 +76,7 @@ const AddCard = () => {
         throw new Error(data?.message || "Failed to load fish listings.");
       }
 
-      const items = unwrapListings(data);
+      const items = unwrapList(data);
       setListings(items);
 
       setSelectedQtyMap((prev) => {
@@ -83,7 +84,7 @@ const AddCard = () => {
         items.forEach((item) => {
           const maxQty = Number(item.available_quantity_kg) || 0;
           if (next[item.id] === undefined) {
-            next[item.id] = maxQty > 0 ? Math.min(1, maxQty) : 0;
+            next[item.id] = maxQty > 0 ? Math.min(5, maxQty) : 0;
           }
         });
         return next;
@@ -100,9 +101,22 @@ const AddCard = () => {
     }
   }, []);
 
+  const fetchCustomerCart = useCallback(async () => {
+    try {
+      const response = await apiClient.get(CUSTOMER_CART_API_URL, {
+        withCredentials: true,
+        headers: { Accept: "application/json" },
+      });
+      setCartItems(unwrapList(response?.data));
+    } catch {
+      // Handled when opening basket modal or adding items
+    }
+  }, []);
+
   useEffect(() => {
     fetchFishListings();
-  }, [fetchFishListings]);
+    fetchCustomerCart();
+  }, [fetchFishListings, fetchCustomerCart]);
 
   const handleQtyChange = (id, value, maxQty) => {
     const parsed = Number(value);
@@ -112,7 +126,7 @@ const AddCard = () => {
     setSelectedQtyMap((prev) => ({ ...prev, [id]: clamped }));
   };
 
-  const handleAddCard = (item) => {
+  const handleAddToCart = async (item) => {
     setError("");
     setSuccessMessage("");
     const maxQty = Number(item.available_quantity_kg) || 0;
@@ -127,18 +141,43 @@ const AddCard = () => {
       return;
     }
 
-    setAddedCards((prev) => {
-      const existingIndex = prev.findIndex((entry) => entry.id === item.id);
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        const combinedQty = Math.min(maxQty, updated[existingIndex].qty + qty);
-        updated[existingIndex] = { ...updated[existingIndex], qty: combinedQty };
-        return updated;
-      }
-      return [...prev, { ...item, qty }];
-    });
+    const payload = {
+      fish_name: item.fish_name,
+      fish_type: item.fish_type || item.fish_size || "Standard",
+      quantity_kg: Number(qty).toFixed(2),
+      unit_price: Number(item.price_per_kg || 0).toFixed(2),
+    };
 
-    setSuccessMessage(`Added ${qty} kg of ${item.fish_name} (Grade ${item.grade || "—"}) to basket.`);
+    setAddingId(item.id);
+    try {
+      const response = await apiClient.post(CUSTOMER_CART_API_URL, payload, {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
+
+      const created = response?.data?.data || response?.data;
+      if (created && created.id) {
+        setCartItems((prev) => [...prev, created]);
+      } else {
+        await fetchCustomerCart();
+      }
+
+      setSuccessMessage(
+        `Added ${payload.quantity_kg} kg of ${item.fish_name} to cart.`
+      );
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.detail ||
+        err?.message ||
+        "Unable to add item to customer cart.";
+      setError(msg);
+    } finally {
+      setAddingId(null);
+    }
   };
 
   const stats = useMemo(() => {
@@ -152,12 +191,19 @@ const AddCard = () => {
       (sum, item) => sum + (Number(item.available_quantity_kg) || 0),
       0
     );
-    const selectedBasketKg = addedCards.reduce(
-      (sum, item) => sum + (Number(item.qty) || 0),
+    const basketCount = cartItems.length;
+    const selectedBasketKg = cartItems.reduce(
+      (sum, item) => sum + (Number(item.quantity_kg) || 0),
       0
     );
-    return { totalListings, availableCount, totalAvailableKg, selectedBasketKg };
-  }, [listings, addedCards]);
+    return {
+      totalListings,
+      availableCount,
+      totalAvailableKg,
+      basketCount,
+      selectedBasketKg,
+    };
+  }, [listings, cartItems]);
 
   return (
     <div className="dashboard-container">
@@ -169,7 +215,11 @@ const AddCard = () => {
       />
 
       <div className="main-content">
-        <FishBuyerHeader toggleSidebar={toggleSidebar} />
+        <FishBuyerHeader
+          toggleSidebar={toggleSidebar}
+          basketCount={stats.basketCount}
+          onOpenBasket={() => setShowBasketModal(true)}
+        />
 
         <Container fluid className="dashboard-body dashboard-main-container buyer-dashboard">
           <div className="buyer-dashboard-header">
@@ -177,7 +227,7 @@ const AddCard = () => {
               <h1 className="page-title">Fish Listings</h1>
               <p className="buyer-dashboard-subtitle">
                 {user?.full_name ? `Welcome, ${user.full_name} — ` : ""}
-                Browse current freshwater fish stock and add items to your basket.
+                Browse current freshwater fish stock and add items to your cart.
               </p>
             </div>
             <div className="buyer-header-actions">
@@ -199,9 +249,9 @@ const AddCard = () => {
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => navigate("/cart")}
+                onClick={() => setShowBasketModal(true)}
               >
-                Basket ({stats.selectedBasketKg} kg)
+                Basket ({stats.basketCount} · {stats.selectedBasketKg.toFixed(1)} kg)
               </Button>
             </div>
           </div>
@@ -257,8 +307,10 @@ const AddCard = () => {
               <Card className="buyer-stat-card">
                 <Card.Body>
                   <span className="buyer-stat-label">Selected Basket</span>
-                  <div className="buyer-stat-count">{stats.selectedBasketKg} kg</div>
-                  <small className="buyer-stat-meta">{addedCards.length} item(s) added</small>
+                  <div className="buyer-stat-count">{stats.basketCount}</div>
+                  <small className="buyer-stat-meta">
+                    {stats.selectedBasketKg.toFixed(2)} kg total
+                  </small>
                 </Card.Body>
               </Card>
             </Col>
@@ -286,6 +338,7 @@ const AddCard = () => {
                 const maxQty = Number(item.available_quantity_kg) || 0;
                 const qty = selectedQtyMap[item.id] ?? (isAvailable ? 1 : 0);
                 const imgUrl = resolveImageUrl(item.fish_image);
+                const isAdding = addingId === item.id;
 
                 return (
                   <Col xs={12} md={6} xl={4} key={item.id}>
@@ -345,7 +398,7 @@ const AddCard = () => {
                             min={isAvailable ? 1 : 0}
                             max={maxQty}
                             value={qty}
-                            disabled={!isAvailable}
+                            disabled={!isAvailable || isAdding}
                             onChange={(e) => handleQtyChange(item.id, e.target.value, maxQty)}
                             style={{ maxWidth: "90px" }}
                             aria-label={`Quantity in kg for ${item.fish_name}`}
@@ -354,10 +407,14 @@ const AddCard = () => {
                             variant={isAvailable ? "primary" : "secondary"}
                             size="sm"
                             className="flex-grow-1"
-                            disabled={!isAvailable}
-                            onClick={() => handleAddCard(item)}
+                            disabled={!isAvailable || isAdding}
+                            onClick={() => handleAddToCart(item)}
                           >
-                            {isAvailable ? "Add Card" : "Unavailable"}
+                            {isAdding
+                              ? "Adding..."
+                              : isAvailable
+                              ? "Add to Cart"
+                              : "Unavailable"}
                           </Button>
                         </div>
                       </Card.Body>
@@ -369,6 +426,16 @@ const AddCard = () => {
           )}
         </Container>
       </div>
+
+      <CardItems
+        show={showBasketModal}
+        onClose={() => setShowBasketModal(false)}
+        cartItems={cartItems}
+        onCartChange={setCartItems}
+        onOrderSuccess={() => {
+          fetchFishListings();
+        }}
+      />
     </div>
   );
 };

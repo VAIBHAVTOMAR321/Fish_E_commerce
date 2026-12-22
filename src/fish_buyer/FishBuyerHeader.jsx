@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Container,
   Row,
@@ -6,31 +6,52 @@ import {
   Button,
   Badge,
   Dropdown,
-  Image,
 } from "react-bootstrap";
 import {
   FaBars,
-  FaBell,
-  FaUserCircle,
-  FaCog,
   FaSignOutAlt,
-  FaSearch,
+  FaShoppingBasket,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
+const CART_STORAGE_KEY = "fish_buyer_cart";
 
+const getStoredBasketCount = () => {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return 0;
+    return parsed.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+  } catch {
+    return 0;
+  }
+};
 
-
-// 1. Accept searchTerm and setSearchTerm as props
-function FishBuyerHeader({ toggleSidebar }) {
- 
+function FishBuyerHeader({ toggleSidebar, basketCount }) {
   const navigate = useNavigate();
+  const [storedCount, setStoredCount] = useState(getStoredBasketCount);
 
+  const syncBasketCount = useCallback(() => {
+    setStoredCount(getStoredBasketCount());
+  }, []);
 
-const handleLogout = () => {
+  useEffect(() => {
+    syncBasketCount();
+    window.addEventListener("storage", syncBasketCount);
+    window.addEventListener("fishBuyerCartUpdated", syncBasketCount);
+    return () => {
+      window.removeEventListener("storage", syncBasketCount);
+      window.removeEventListener("fishBuyerCartUpdated", syncBasketCount);
+    };
+  }, [syncBasketCount]);
+
+  const displayCount =
+    typeof basketCount === "number" ? basketCount : storedCount;
+
+  const handleLogout = () => {
     navigate("/", { replace: true });
   };
+
   return (
     <header className="dashboard-header role-header role-buyer">
       <Container fluid>
@@ -49,49 +70,24 @@ const handleLogout = () => {
             <h1 className="role-header-title">Fish Buyer Dashboard</h1>
             <span className="role-header-subtitle">Fish orders and purchases</span>
           </Col>
+
           <Col xs="auto">
-            <div className="header-actions">
-              <Dropdown align="end">
-                {/* <Dropdown.Toggle variant="light" className="notification-btn">
-                  <FaBell />
-                  {unreadCount > 0 && (
-                    <Badge pill bg="danger" className="notification-badge">
-                      {unreadCount}
-                    </Badge>
-                  )}
-                </Dropdown.Toggle> */}
-
-                {/* <Dropdown.Menu className="notification-dropdown">
-                  <div className="notification-header">
-                    <h6>Notifications</h6>
-                  </div>
-
-                  {notifications.map((notif) => (
-                    <Dropdown.Item
-                      key={notif.id}
-                      className={`notification-item ${
-                        !notif.read ? "unread" : ""
-                      }`}
-                      onClick={() => markAsRead(notif.id)}
-                    >
-                      <p>{notif.text}</p>
-                      <small>{notif.time}</small>
-                    </Dropdown.Item>
-                  ))}
-                </Dropdown.Menu> */}
-              </Dropdown>
+            <div className="header-actions d-flex align-items-center gap-2">
+              <Button
+                variant="outline-light"
+                size="sm"
+                className="d-flex align-items-center gap-2 position-relative"
+                onClick={() => navigate("/cart")}
+              >
+                <FaShoppingBasket />
+                <span className="d-none d-sm-inline">Basket</span>
+                <Badge pill bg="warning" text="dark">
+                  {displayCount}
+                </Badge>
+              </Button>
 
               <Dropdown align="end">
                 <Dropdown.Toggle variant="light" className="user-profile-btn">
-                  {/* <Image
-                    src="photo"
-                    roundedCircle
-                    className="user-avatar"
-                    onError={(e) => {
-                      // Fallback to UI Avatars if image fails to load
-                      e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName())}&background=0d6efd&color=fff&size=40`;
-                    }}
-                  /> */}
                   <span className="user-name d-none d-md-inline">Fish Buyer</span>
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
