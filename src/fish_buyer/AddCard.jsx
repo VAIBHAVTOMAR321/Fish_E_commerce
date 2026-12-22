@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Container, Card, Button, Row, Col, Alert, Badge, Spinner, Form } from "react-bootstrap";
+import {
+  FaCheckCircle,
+  FaFish,
+  FaShoppingBasket,
+  FaWeightHanging,
+} from "react-icons/fa";
 import { useAuth } from "../auth_contax/AuthContax";
 import { apiClient } from "../api";
 import FishBuyerLeftNav from "./FishBuyerLeftNav";
@@ -7,6 +13,7 @@ import FishBuyerHeader from "./FishBuyerHeader";
 import CardItems from "./CardItems";
 import "../assets/css/adminleftnav.css";
 import "../assets/css/fishDashboard.css";
+import "./AddCard.css";
 
 const FISH_LISTINGS_API_URL = "fish-listings/";
 const CUSTOMER_CART_API_URL = "customer-cart/";
@@ -219,7 +226,7 @@ const AddCard = () => {
   }, [listings, cartItems]);
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container fish-buyer-add-card">
       <FishBuyerLeftNav
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -234,16 +241,22 @@ const AddCard = () => {
           onOpenBasket={() => setShowBasketModal(true)}
         />
 
-        <Container fluid className="dashboard-body dashboard-main-container buyer-dashboard">
-          <div className="buyer-dashboard-header">
+        <Container
+          fluid
+          className="dashboard-body dashboard-main-container buyer-dashboard fish-listings-page"
+        >
+          <div className="buyer-dashboard-header fish-listings-header">
             <div>
+              <span className="fish-listings-eyebrow">FRESHWATER MARKETPLACE</span>
               <h1 className="page-title">Fish Listings</h1>
-              <p className="buyer-dashboard-subtitle">
-                {user?.full_name ? `Welcome, ${user.full_name} — ` : ""}
-                Browse current freshwater fish stock and add items to your cart.
+              <p className="buyer-dashboard-subtitle fish-listings-subtitle">
+                {user?.full_name || user?.name || user?.username
+                  ? `Welcome, ${user.full_name || user.name || user.username}. `
+                  : ""}
+                Explore available fish and add fresh stock to your basket.
               </p>
             </div>
-            <div className="buyer-header-actions">
+            <div className="buyer-header-actions fish-listings-actions">
               <Button
                 variant="outline-primary"
                 size="sm"
@@ -264,7 +277,7 @@ const AddCard = () => {
                 size="sm"
                 onClick={() => setShowBasketModal(true)}
               >
-                Basket ({stats.basketCount} · {stats.selectedBasketKg.toFixed(1)} kg)
+                Basket · {stats.basketCount} items
               </Button>
             </div>
           </div>
@@ -285,45 +298,51 @@ const AddCard = () => {
           )}
 
           {/* Count Cards */}
-          <Row className="g-3 mb-4 buyer-stats-row">
+          <Row className="g-3 mb-4 buyer-stats-row fish-listing-stats">
             <Col xs={12} sm={6} lg={3}>
-              <Card className="buyer-stat-card">
+              <Card className="buyer-stat-card fish-listing-stat-card">
                 <Card.Body>
-                  <span className="buyer-stat-label">Total Listings</span>
+                  <span className="fish-listing-stat-icon fish-listing-stat-icon-blue"><FaFish /></span>
+                  <div className="fish-listing-stat-copy">
+                    <span className="buyer-stat-label">Total listings</span>
                   <div className="buyer-stat-count">{stats.totalListings}</div>
-                  <small className="buyer-stat-meta">Fetched from listings API</small>
+                  </div>
                 </Card.Body>
               </Card>
             </Col>
 
             <Col xs={12} sm={6} lg={3}>
-              <Card className="buyer-stat-card">
+              <Card className="buyer-stat-card fish-listing-stat-card">
                 <Card.Body>
-                  <span className="buyer-stat-label">Available Listings</span>
+                  <span className="fish-listing-stat-icon fish-listing-stat-icon-green"><FaCheckCircle /></span>
+                  <div className="fish-listing-stat-copy">
+                    <span className="buyer-stat-label">Available now</span>
                   <div className="buyer-stat-count">{stats.availableCount}</div>
-                  <small className="buyer-stat-meta">Ready to order</small>
+                  </div>
                 </Card.Body>
               </Card>
             </Col>
 
             <Col xs={12} sm={6} lg={3}>
-              <Card className="buyer-stat-card">
+              <Card className="buyer-stat-card fish-listing-stat-card">
                 <Card.Body>
-                  <span className="buyer-stat-label">Total Stock</span>
+                  <span className="fish-listing-stat-icon fish-listing-stat-icon-amber"><FaWeightHanging /></span>
+                  <div className="fish-listing-stat-copy">
+                    <span className="buyer-stat-label">Stock available</span>
                   <div className="buyer-stat-count">{stats.totalAvailableKg} kg</div>
-                  <small className="buyer-stat-meta">Combined available weight</small>
+                  </div>
                 </Card.Body>
               </Card>
             </Col>
 
             <Col xs={12} sm={6} lg={3}>
-              <Card className="buyer-stat-card">
+              <Card className="buyer-stat-card fish-listing-stat-card">
                 <Card.Body>
-                  <span className="buyer-stat-label">Selected Basket</span>
+                  <span className="fish-listing-stat-icon fish-listing-stat-icon-navy"><FaShoppingBasket /></span>
+                  <div className="fish-listing-stat-copy">
+                    <span className="buyer-stat-label">Basket contents</span>
                   <div className="buyer-stat-count">{stats.basketCount}</div>
-                  <small className="buyer-stat-meta">
-                    {stats.selectedBasketKg.toFixed(2)} kg total
-                  </small>
+                  </div>
                 </Card.Body>
               </Card>
             </Col>
@@ -331,18 +350,21 @@ const AddCard = () => {
 
           {/* Listings Grid */}
           {isLoading && listings.length === 0 ? (
-            <Card className="buyer-info-card">
-              <Card.Body>
+            <Card className="buyer-info-card fish-listings-state">
+              <Card.Body className="fish-listings-state-body">
                 <Spinner size="sm" animation="border" className="me-2" />
                 Loading fish listings...
               </Card.Body>
             </Card>
           ) : listings.length === 0 ? (
-            <Card className="buyer-info-card">
-              <Card.Body>No fish listings found.</Card.Body>
+            <Card className="buyer-info-card fish-listings-state">
+              <Card.Body className="fish-listings-state-body">
+                <strong>No fish listings found</strong>
+                <span>Check again later for new available stock.</span>
+              </Card.Body>
             </Card>
           ) : (
-            <Row className="g-4">
+            <Row className="g-3 fish-listings-grid">
               {listings.map((item) => {
                 const isAvailable =
                   item.is_active !== false &&
@@ -354,58 +376,55 @@ const AddCard = () => {
                 const isAdding = addingId === item.id;
 
                 return (
-                  <Col xs={12} md={6} xl={4} key={item.id}>
-                    <Card className="buyer-profile-card h-100">
+                  <Col xs={12} sm={6} xl={4} xxl={3} key={item.id}>
+                    <Card className="buyer-profile-card fish-listing-card h-100">
                       {imgUrl && (
                         <Card.Img
                           variant="top"
+                          className="fish-listing-image"
                           src={imgUrl}
                           alt={item.fish_name}
-                          style={{ height: "180px", objectFit: "cover" }}
                         />
                       )}
-                      <Card.Body className="d-flex flex-column justify-content-between">
+                      <Card.Body className="fish-listing-card-body">
                         <div>
-                          <div className="d-flex justify-content-between align-items-center mb-2">
-                            <Badge bg={isAvailable ? "success" : "secondary"}>
-                              {item.status || "unavailable"}
+                          <div className="fish-listing-card-top">
+                            <Badge
+                              bg={isAvailable ? "success" : "secondary"}
+                              className="fish-listing-badge"
+                            >
+                              <span className="fish-listing-status-dot" />
+                              {isAvailable ? "Available" : item.status || "Unavailable"}
                             </Badge>
-                            <small className="text-muted">#{item.id}</small>
+                            <small className="fish-listing-id">LOT #{item.id}</small>
                           </div>
 
-                          <h2 className="buyer-profile-name mb-2">
-                            {item.fish_name}
-                          </h2>
+                          <div className="fish-listing-title-row">
+                            <h2 className="buyer-profile-name fish-listing-name">
+                              {item.fish_name}
+                            </h2>
+                            <span className="fish-listing-price">
+                              ₹{Number(item.price_per_kg || 0).toLocaleString("en-IN")}
+                              <small>/kg</small>
+                            </span>
+                          </div>
 
-                          <div className="buyer-details-grid">
-                            <div>
-                              <span className="detail-label">Water Type</span>
-                              <span className="detail-value">{item.water_type || "—"}</span>
-                            </div>
-                            <div>
-                              <span className="detail-label">Grade</span>
-                              <span className="detail-value">{item.grade || "—"}</span>
-                            </div>
-                            <div>
-                              <span className="detail-label">Fish Size</span>
-                              <span className="detail-value">{item.fish_size || "Standard"}</span>
-                            </div>
-                            <div>
-                              <span className="detail-label">Price / kg</span>
-                              <span className="detail-value">₹{item.price_per_kg}</span>
-                            </div>
-                            <div>
-                              <span className="detail-label">Available Qty</span>
-                              <span className="detail-value">{item.available_quantity_kg} kg</span>
-                            </div>
-                            <div>
-                              <span className="detail-label">Listed By</span>
-                              <span className="detail-value">{item.created_by || "—"}</span>
-                            </div>
+                          <div className="fish-listing-tags">
+                            <span>{item.fish_type || item.fish_size || "Freshwater"}</span>
+                            {item.water_type && <span>{item.water_type}</span>}
+                            {item.grade && <span>Grade {item.grade}</span>}
+                          </div>
+
+                          <div className="fish-listing-stock">
+                            <span>Available stock</span>
+                            <strong>{Number(item.available_quantity_kg || 0).toLocaleString("en-IN")} kg</strong>
+                          </div>
+                          <div className="fish-listing-seller">
+                            Listed by <strong>{item.created_by || "Fish supplier"}</strong>
                           </div>
                         </div>
 
-                        <div className="mt-3 pt-3 border-top d-flex align-items-center gap-2">
+                        <div className="fish-listing-buy-row">
                           <Form.Control
                             type="number"
                             min={isAvailable ? 1 : 0}
@@ -413,13 +432,12 @@ const AddCard = () => {
                             value={qty}
                             disabled={!isAvailable || isAdding}
                             onChange={(e) => handleQtyChange(item.id, e.target.value, maxQty)}
-                            style={{ maxWidth: "90px" }}
+                            className="fish-listing-quantity"
                             aria-label={`Quantity in kg for ${item.fish_name}`}
                           />
                           <Button
                             variant={isAvailable ? "primary" : "secondary"}
-                            size="sm"
-                            className="flex-grow-1"
+                            className="fish-listing-add-button"
                             disabled={!isAvailable || isAdding}
                             onClick={() => handleAddToCart(item)}
                           >

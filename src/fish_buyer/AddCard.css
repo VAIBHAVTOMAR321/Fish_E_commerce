@@ -1,0 +1,423 @@
+.fish-buyer-add-card {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+.fish-listings-page {
+  padding: 22px 26px 36px !important;
+}
+
+.fish-listings-header {
+  margin-bottom: 18px;
+}
+
+.fish-listings-eyebrow {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: #26816f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.fish-listings-header .page-title {
+  margin-bottom: 3px;
+  color: #183346;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.fish-listings-subtitle {
+  max-width: 620px;
+  color: #718196;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fish-listings-actions {
+  gap: 8px;
+}
+
+.fish-listings-actions .btn {
+  min-height: 35px;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fish-listings-actions .btn-primary {
+  border-color: #176f65;
+  background: #176f65;
+}
+
+.fish-listings-actions .btn-primary:hover {
+  border-color: #10584f;
+  background: #10584f;
+}
+
+.fish-listing-stats {
+  margin-bottom: 18px !important;
+}
+
+.fish-listing-stat-card {
+  height: 100%;
+  border: 1px solid #e5ebf1;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(27, 55, 74, 0.035);
+}
+
+.fish-listing-stat-card .card-body {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+}
+
+.fish-listing-stat-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.fish-listing-stat-icon-blue {
+  color: #2672ad;
+  background: #eaf4fb;
+}
+
+.fish-listing-stat-icon-green {
+  color: #258268;
+  background: #e9f6f1;
+}
+
+.fish-listing-stat-icon-amber {
+  color: #b77824;
+  background: #fff4e3;
+}
+
+.fish-listing-stat-icon-navy {
+  color: #566a9c;
+  background: #eef0fa;
+}
+
+.fish-listing-stat-copy {
+  min-width: 0;
+}
+
+.fish-listing-stat-copy .buyer-stat-label {
+  margin-bottom: 2px;
+  color: #7a8999;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.fish-listing-stat-copy .buyer-stat-count {
+  color: #20394c;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.fish-listings-grid {
+  margin-top: 0;
+}
+
+.fish-listing-card {
+  overflow: hidden;
+  border: 1px solid #e5ebf1;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(27, 55, 74, 0.035);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.fish-listing-card:hover {
+  transform: translateY(-2px);
+  border-color: #d3e2e5;
+  box-shadow: 0 9px 24px rgba(27, 55, 74, 0.09);
+}
+
+.fish-listing-image {
+  width: 100%;
+  height: 142px;
+  object-fit: cover;
+  background: #edf3f3;
+}
+
+.fish-listing-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+  padding: 13px 14px 12px;
+}
+
+.fish-listing-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fish-listing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 20px;
+  padding: 5px 8px;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.1px;
+}
+
+.fish-listing-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.fish-listing-id {
+  color: #95a1ad;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.fish-listing-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fish-listing-name {
+  min-width: 0;
+  margin: 0;
+  color: #20384b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.fish-listing-price {
+  flex: 0 0 auto;
+  color: #176f65;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fish-listing-price small {
+  margin-left: 2px;
+  color: #81908e;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.fish-listing-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.fish-listing-tags span {
+  border: 1px solid #e8eef0;
+  border-radius: 20px;
+  padding: 3px 7px;
+  color: #647783;
+  background: #f8fafb;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.fish-listing-stock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: #f5f8f8;
+}
+
+.fish-listing-stock span {
+  color: #758590;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.fish-listing-stock strong {
+  color: #344f59;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fish-listing-seller {
+  overflow: hidden;
+  margin-top: 8px;
+  color: #89959e;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-listing-seller strong {
+  color: #62727e;
+  font-weight: 700;
+}
+
+.fish-listing-buy-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid #edf1f3;
+}
+
+.fish-listing-quantity {
+  width: 82px;
+  min-height: 35px;
+  flex: 0 0 82px;
+  border-color: #dfe7e9;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: #344b55;
+  font-size: 11px;
+  box-shadow: none !important;
+}
+
+.fish-listing-quantity:focus {
+  border-color: #77aa9f;
+  box-shadow: 0 0 0 2px rgba(23, 111, 101, 0.1) !important;
+}
+
+.fish-listing-add-button {
+  min-height: 35px;
+  flex: 1;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: #176f65;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.fish-listing-add-button:hover:not(:disabled) {
+  background: #10584f;
+}
+
+.fish-listing-add-button:disabled {
+  background: #9aa8ad;
+}
+
+.fish-listings-state {
+  border: 1px solid #e5ebf1;
+  border-radius: 11px;
+}
+
+.fish-listings-state-body {
+  display: flex;
+  min-height: 130px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #748493;
+  font-size: 11px;
+}
+
+.fish-listings-state-body strong {
+  color: #344b5a;
+  font-size: 13px;
+}
+
+.fish-listings-state-body .spinner-border {
+  color: #176f65;
+}
+
+@media (max-width: 991.98px) {
+  .fish-listings-page {
+    padding: 20px 18px 30px !important;
+  }
+
+  .fish-listing-image {
+    height: 150px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fish-listings-page {
+    padding: 16px 11px 26px !important;
+  }
+
+  .fish-listings-header {
+    align-items: flex-start;
+  }
+
+  .fish-listings-header .page-title {
+    font-size: 22px;
+  }
+
+  .fish-listings-subtitle {
+    max-width: 290px;
+    font-size: 11px;
+  }
+
+  .fish-listings-actions {
+    gap: 6px;
+  }
+
+  .fish-listings-actions .btn {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+
+  .fish-listing-stat-card .card-body {
+    min-height: 66px;
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .fish-listing-stat-icon {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+    font-size: 12px;
+  }
+
+  .fish-listing-stat-copy .buyer-stat-label {
+    font-size: 9px;
+  }
+
+  .fish-listing-stat-copy .buyer-stat-count {
+    font-size: 16px;
+  }
+
+  .fish-listing-card-body {
+    padding: 12px;
+  }
+
+  .fish-listing-image {
+    height: 155px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fish-listing-card {
+    transition: none;
+  }
+}
