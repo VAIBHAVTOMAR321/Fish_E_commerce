@@ -26,8 +26,7 @@ import DeliveryHeader from "./DeliveryHeader";
 import DeliveryLeftNav from "./DeliveryLeftNav";
 import "./FishBuyerDelivery.css";
 
-const CUSTOMER_ORDERS_URL = "customer-orders/";
-const TRANSPORT_UPDATE_URL = "customer-order-transportation-update/";
+const ASSIGNED_CUSTOMER_ORDERS_URL = "delivery/assigned-customer-orders/";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
@@ -61,7 +60,9 @@ const dateLabel = (value) => {
 const getOrders = (response) => {
   const payload = response?.data ?? response;
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
+  if (Array.isArray(payload?.data?.orders)) return payload.data.orders;
   if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.orders)) return payload.orders;
   if (Array.isArray(payload?.results)) return payload.results;
   return Array.isArray(payload) ? payload : [];
 };
@@ -113,7 +114,7 @@ export default function FishBuyerDelivery() {
     setError("");
 
     try {
-      const response = await apiClient.get(CUSTOMER_ORDERS_URL, {
+      const response = await apiClient.get(ASSIGNED_CUSTOMER_ORDERS_URL, {
         headers: { Accept: "application/json" },
       });
       if (response.data?.status === false) {
@@ -123,8 +124,7 @@ export default function FishBuyerDelivery() {
       }
 
       const assignedOrders = getOrders(response).filter(
-        (order) =>
-          order?.order_id && String(order.driver_id || "").trim().length > 0,
+        (order) => order?.order_id,
       );
       setOrders(assignedOrders);
       setStatusDrafts(
@@ -216,17 +216,9 @@ export default function FishBuyerDelivery() {
 
     try {
       const response = await apiClient.put(
-        TRANSPORT_UPDATE_URL,
+        ASSIGNED_CUSTOMER_ORDERS_URL,
         {
           order_id: order.order_id,
-          driver_id: order.driver_id,
-          driver_name: order.driver_name,
-          driver_mobile: order.driver_mobile,
-          vehicle_registration_no: order.vehicle_registration_no,
-          vehicle_type: order.vehicle_type,
-          dispatch_date: order.dispatch_date,
-          expected_delivery_date: order.expected_delivery_date,
-          actual_delivery_date: order.actual_delivery_date,
           delivery_status: nextStatus,
         },
         { headers: { Accept: "application/json" } },
