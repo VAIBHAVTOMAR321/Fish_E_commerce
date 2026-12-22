@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { MapPin, ShoppingCart, X } from "lucide-react";
 import { getFishImage } from "../data/fishImages";
+import Login from "./login/Login.jsx";
+import Modal from "./Modal/Modal.jsx";
 
 const FISH_MEDIA_BASE_URL =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/media/fish_listings/";
@@ -119,7 +120,6 @@ export default function MarketplaceFishCard({
   cartQuantity = 0,
   onGoToLogin = null,
 }) {
-  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(50);
 
   const [showRegisterModal, setShowRegisterModal] = useState(false);
@@ -130,8 +130,8 @@ export default function MarketplaceFishCard({
   });
   const [registerLoading, setRegisterLoading] = useState(false);
   const [registerError, setRegisterError] = useState("");
-  const [registerSuccess, setRegisterSuccess] = useState("");
   const [phoneExists, setPhoneExists] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   const speciesName = listing.fish_name || listing.species || "Unnamed Fish";
   const waterLabel = formatWaterLabel(
@@ -184,7 +184,6 @@ export default function MarketplaceFishCard({
 
   const openRegisterModal = () => {
     setRegisterError("");
-    setRegisterSuccess("");
     setPhoneExists(false);
     setShowRegisterModal(true);
   };
@@ -192,20 +191,21 @@ export default function MarketplaceFishCard({
   const closeRegisterModal = () => {
     setShowRegisterModal(false);
     setRegisterError("");
-    setRegisterSuccess("");
     setPhoneExists(false);
+  };
+
+  const goToLogin = (phoneNumber = "") => {
+    closeRegisterModal();
+    if (typeof onGoToLogin === "function") {
+      onGoToLogin(phoneNumber);
+      return;
+    }
+    setLoginOpen(true);
   };
 
   const handleGoToLogin = () => {
     const cleanPhone = buyerForm.phone_number.replace(/\D/g, "").trim();
-    closeRegisterModal();
-    if (typeof onGoToLogin === "function") {
-      onGoToLogin(cleanPhone);
-      return;
-    }
-    navigate("/Login", {
-      state: { phone_number: cleanPhone, role: "buyer" },
-    });
+    goToLogin(cleanPhone);
   };
 
   const handleBuyerInputChange = (event) => {
@@ -219,7 +219,6 @@ export default function MarketplaceFishCard({
   const handleBuyerRegisterSubmit = async (event) => {
     event.preventDefault();
     setRegisterError("");
-    setRegisterSuccess("");
     setPhoneExists(false);
 
     const fullName = buyerForm.full_name.trim();
@@ -263,7 +262,6 @@ export default function MarketplaceFishCard({
         throw new Error(apiMessage);
       }
 
-      setRegisterSuccess("Registered successfully! Item added to cart.");
       onAddToCart(listing, selectedQty);
 
       setBuyerForm({
@@ -272,9 +270,7 @@ export default function MarketplaceFishCard({
         password: "",
       });
 
-      setTimeout(() => {
-        closeRegisterModal();
-      }, 600);
+      goToLogin(phoneNumber);
     } catch (err) {
       console.error("Buyer Register Error:", err.message);
       setRegisterError(err.message || "Unable to register buyer right now.");
@@ -538,12 +534,6 @@ export default function MarketplaceFishCard({
                 </div>
               )}
 
-              {registerSuccess && (
-                <p style={{ color: "#15803d", fontSize: "13px", marginBottom: "12px" }}>
-                  {registerSuccess}
-                </p>
-              )}
-
               <button
                 type="submit"
                 disabled={registerLoading}
@@ -565,6 +555,19 @@ export default function MarketplaceFishCard({
             </form>
           </div>
         </div>
+      )}
+
+      {loginOpen && (
+        <Modal
+          title="Login"
+          className="login-modal-panel"
+          onClose={() => setLoginOpen(false)}
+        >
+          <Login
+            initialRole="fish-buyer"
+            onSuccess={() => setLoginOpen(false)}
+          />
+        </Modal>
       )}
     </>
   );

@@ -10,8 +10,7 @@ import { apiClient } from "../api";
 import FishBuyerLeftNav from "./FishBuyerLeftNav";
 import FishBuyerHeader from "./FishBuyerHeader";
 
-const BUYER_API_URL =
-  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-buyers/register/";
+const BUYER_API_URL = "fish-buyers/register/";
 
 const unwrapBuyers = (payload) => {
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
