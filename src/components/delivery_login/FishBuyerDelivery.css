@@ -1,0 +1,557 @@
+.fish-buyer-delivery-page {
+  min-height: 100vh;
+  background: #f3f6fa;
+}
+
+.fb-delivery-body {
+  padding: 28px 30px 42px !important;
+}
+
+.fb-delivery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.fb-delivery-eyebrow {
+  color: #2672ad;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.fb-delivery-heading h1 {
+  margin: 5px 0;
+  color: #17314c;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.fb-delivery-heading p {
+  margin: 0;
+  color: #748399;
+  font-size: 13px;
+}
+
+.fb-delivery-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 15px;
+  background: #246fae;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fb-delivery-summary {
+  margin-bottom: 20px;
+}
+
+.fb-delivery-stat {
+  height: 100%;
+  border: 1px solid #e5ebf2;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #1835530a;
+}
+
+.fb-delivery-stat .card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.fb-delivery-stat-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.fb-delivery-stat-icon.blue {
+  color: #2672ad;
+  background: #e8f3ff;
+}
+
+.fb-delivery-stat-icon.orange {
+  color: #c77b25;
+  background: #fff3e3;
+}
+
+.fb-delivery-stat-icon.green {
+  color: #248b61;
+  background: #e7f7ef;
+}
+
+.fb-delivery-stat-icon.purple {
+  color: #7354b5;
+  background: #f0ebff;
+}
+
+.fb-delivery-stat-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fb-delivery-stat-copy small {
+  color: #78869a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fb-delivery-stat-copy strong {
+  overflow: hidden;
+  color: #1b2d49;
+  font-size: 20px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.fb-delivery-list {
+  border: 1px solid #e5ebf2;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #1835530a;
+}
+
+.fb-delivery-list > .card-body {
+  padding: 21px;
+}
+
+.fb-delivery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.fb-delivery-toolbar h2 {
+  margin: 0 0 4px;
+  color: #1b2e4b;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.fb-delivery-toolbar p {
+  margin: 0;
+  color: #8491a3;
+  font-size: 12px;
+}
+
+.fb-delivery-filters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fb-delivery-search {
+  position: relative;
+  width: 270px;
+}
+
+.fb-delivery-search > svg {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  left: 12px;
+  color: #8b9aab;
+  font-size: 12px;
+}
+
+.fb-delivery-search .form-control {
+  min-height: 39px;
+  padding-left: 33px;
+}
+
+.fb-delivery-filters .form-control,
+.fb-delivery-filters .form-select {
+  border-color: #dfe7ef;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.fb-delivery-filters > .form-select {
+  width: 145px;
+  min-height: 39px;
+}
+
+.fb-delivery-state {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: #7d8ba0;
+  font-size: 13px;
+}
+
+.fb-delivery-state .spinner-border {
+  color: #2672ad;
+}
+
+.fb-delivery-empty > svg {
+  color: #4385bc;
+  font-size: 28px;
+}
+
+.fb-delivery-empty h3 {
+  margin: 0;
+  color: #34445c;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.fb-delivery-empty p {
+  margin: 0;
+}
+
+.fb-delivery-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.fb-delivery-order {
+  overflow: hidden;
+  border: 1px solid #e4eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.fb-delivery-order-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.fb-delivery-order-label {
+  color: #8693a4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.fb-delivery-order-top h3 {
+  margin: 3px 0 0;
+  color: #1d3554;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.fb-delivery-status {
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.fb-delivery-status-pending {
+  color: #8a641c;
+  background: #fff3d5;
+}
+
+.fb-delivery-status-dispatched,
+.fb-delivery-status-in-transit {
+  color: #ffffff;
+  background: #e8f3ff;
+}
+
+.fb-delivery-status-reached {
+  color: #6850a6;
+  background: #f0ebff;
+}
+
+.fb-delivery-status-delivered {
+  color: #207d55;
+  background: #e6f7ee;
+}
+
+.fb-delivery-details {
+  padding: 15px 18px;
+}
+
+.fb-delivery-details > div > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8491a3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+.fb-delivery-details > div > span svg {
+  color: #7291ae;
+}
+
+.fb-delivery-details strong {
+  display: block;
+  margin-top: 5px;
+  color: #34455d;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fb-delivery-details strong svg {
+  margin-right: 5px;
+  color: #7291ae;
+  font-size: 10px;
+}
+
+.fb-delivery-details small {
+  display: block;
+  margin-top: 2px;
+  color: #8a97a8;
+  font-size: 10px;
+}
+
+.fb-delivery-items {
+  margin: 0 18px 15px;
+  border: 1px solid #e9eef4;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.fb-delivery-items-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: #f6f8fb;
+}
+
+.fb-delivery-items-heading h4 {
+  margin: 0;
+  color: #40536d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fb-delivery-items-heading > span {
+  color: #8190a3;
+  font-size: 10px;
+}
+
+.fb-delivery-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 120px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-top: 1px solid #edf1f5;
+  color: #53647b;
+  font-size: 11px;
+}
+
+.fb-delivery-item > span:first-child strong,
+.fb-delivery-item > span:first-child small {
+  display: block;
+}
+
+.fb-delivery-item > span:first-child strong {
+  color: #344761;
+  font-size: 11px;
+}
+
+.fb-delivery-item > span:first-child small {
+  margin-top: 2px;
+  color: #8a97a8;
+}
+
+.fb-delivery-order-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  border-top: 1px solid #edf1f5;
+  background: #fafbfd;
+}
+
+.fb-delivery-total span,
+.fb-delivery-total strong {
+  display: block;
+}
+
+.fb-delivery-total span {
+  color: #8491a3;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fb-delivery-total strong {
+  margin-top: 3px;
+  color: #1d3554;
+  font-size: 16px;
+}
+
+.fb-delivery-status-editor {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fb-delivery-status-editor .form-select {
+  width: 160px;
+  min-height: 38px;
+  border-color: #dce5ee;
+  border-radius: 8px;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.fb-delivery-status-editor .btn {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 13px;
+  background: #2675b8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fb-delivery-status-editor .btn:hover {
+  background: #195b91;
+}
+
+.fb-delivery-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #21865b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 991px) {
+  .fb-delivery-body {
+    padding: 22px 18px 34px !important;
+  }
+
+  .fb-delivery-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fb-delivery-filters {
+    width: 100%;
+  }
+
+  .fb-delivery-search {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media (max-width: 575px) {
+  .fb-delivery-body {
+    padding: 17px 11px 28px !important;
+  }
+
+  .fb-delivery-heading {
+    align-items: flex-start;
+  }
+
+  .fb-delivery-heading h1 {
+    font-size: 22px;
+  }
+
+  .fb-delivery-refresh {
+    padding: 9px 11px;
+  }
+
+  .fb-delivery-refresh span {
+    display: none;
+  }
+
+  .fb-delivery-stat .card-body {
+    gap: 8px;
+    padding: 11px 9px;
+  }
+
+  .fb-delivery-stat-icon {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+    font-size: 14px;
+  }
+
+  .fb-delivery-stat-copy small {
+    font-size: 9px;
+  }
+
+  .fb-delivery-stat-copy strong {
+    font-size: 15px;
+  }
+
+  .fb-delivery-list > .card-body {
+    padding: 13px 10px;
+  }
+
+  .fb-delivery-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fb-delivery-filters > .form-select {
+    width: 100%;
+  }
+
+  .fb-delivery-order-top,
+  .fb-delivery-details {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .fb-delivery-items {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .fb-delivery-item {
+    grid-template-columns: minmax(0, 1fr) 58px 82px;
+    gap: 5px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .fb-delivery-order-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .fb-delivery-status-editor {
+    width: 100%;
+  }
+
+  .fb-delivery-status-editor .form-select {
+    flex: 1;
+    min-width: 0;
+  }
+}
