@@ -19,6 +19,7 @@ import {
   FaUserCircle,
   FaFish,
   FaShoppingCart,
+  FaClipboardList,
 } from "react-icons/fa";
 import axios from "axios";
 import "../assets/css/adminleftnav.css";
@@ -67,6 +68,12 @@ const menuItems = [
       icon: <FaShoppingCart />,
       label: "Add Card",
       path: "/AddCard",
+      active: true,
+    },
+    {
+      icon: <FaClipboardList />,
+      label: "My Orders",
+      path: "/FishBuyerOrders",
       active: true,
     },
 
