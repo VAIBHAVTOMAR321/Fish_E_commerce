@@ -63,6 +63,12 @@ const menuItems = [
       path: "/FishBuyerDashBoard",
       active: true,
     },
+    {
+      icon: <FaShoppingCart />,
+      label: "Add Card",
+      path: "/AddCard",
+      active: true,
+    },
 
 
 

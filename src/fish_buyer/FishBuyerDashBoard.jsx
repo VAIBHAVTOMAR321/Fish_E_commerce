@@ -211,13 +211,7 @@ const FishBuyerDashBoard = () => {
                   "Refresh"
                 )}
               </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => navigate("/shop")}
-              >
-                Browse Fish
-              </Button>
+             
             </div>
           </div>
 
