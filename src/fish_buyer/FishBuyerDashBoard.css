@@ -1,0 +1,641 @@
+.fish-buyer-home {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+.fish-buyer-home-content {
+  padding: 22px 26px 36px !important;
+}
+
+.fish-buyer-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 19px 21px;
+  border: 1px solid #e4ecea;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(196, 235, 222, 0.4), transparent 28%),
+    linear-gradient(110deg, #fff 0%, #f9fcfb 100%);
+  box-shadow: 0 4px 16px rgba(27, 55, 74, 0.035);
+}
+
+.fish-buyer-eyebrow {
+  color: #26816f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.fish-buyer-welcome h1 {
+  margin: 4px 0;
+  color: #183346;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+}
+
+.fish-buyer-welcome p {
+  margin: 0;
+  color: #718196;
+  font-size: 11px;
+}
+
+.fish-buyer-welcome-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.fish-buyer-welcome-actions .btn {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 7px;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fish-buyer-refresh {
+  border-color: #dce7e7;
+  color: #526c70;
+  background: #fff;
+}
+
+.fish-buyer-refresh:hover:not(:disabled) {
+  border-color: #a7c7c1;
+  color: #176f65;
+  background: #f4faf8;
+}
+
+.fish-buyer-shop-button,
+.fish-buyer-profile-actions .btn-primary,
+.fish-buyer-market-card .btn,
+.fish-buyer-no-orders .btn {
+  border-color: #176f65;
+  color: #fff;
+  background: #176f65;
+}
+
+.fish-buyer-shop-button:hover,
+.fish-buyer-profile-actions .btn-primary:hover,
+.fish-buyer-market-card .btn:hover,
+.fish-buyer-no-orders .btn:hover {
+  border-color: #12564f;
+  color: #fff;
+  background: #12564f;
+}
+
+.fish-buyer-dashboard-alert {
+  font-size: 11px;
+}
+
+.fish-buyer-dashboard-alert ul {
+  padding-left: 18px;
+}
+
+.fish-buyer-stat-row {
+  margin-bottom: 17px;
+}
+
+.fish-buyer-stat-card {
+  height: 100%;
+  border: 1px solid #e5ebf1;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(27, 55, 74, 0.035);
+}
+
+.fish-buyer-stat-card .card-body {
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+}
+
+.fish-buyer-stat-icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.fish-buyer-stat-icon.orders {
+  color: #2874a9;
+  background: #eaf4fb;
+}
+
+.fish-buyer-stat-icon.history {
+  color: #8d6a2b;
+  background: #fff4e3;
+}
+
+.fish-buyer-stat-icon.basket {
+  color: #218268;
+  background: #e9f6f1;
+}
+
+.fish-buyer-stat-icon.market {
+  color: #6a63a8;
+  background: #f0effb;
+}
+
+.fish-buyer-stat-card .card-body > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fish-buyer-stat-card small {
+  color: #7a8999;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.fish-buyer-stat-card strong {
+  color: #20394c;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.fish-buyer-stat-card a,
+.fish-buyer-stat-card button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 3px 0 3px 3px;
+  color: #287b70;
+  background: transparent;
+  font-size: 9px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fish-buyer-stat-card a:hover,
+.fish-buyer-stat-card button:hover {
+  color: #104740;
+  text-decoration: underline;
+}
+
+.fish-buyer-main-row {
+  align-items: stretch;
+}
+
+.fish-buyer-section-card {
+  height: 100%;
+  border: 1px solid #e5ebf1;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(27, 55, 74, 0.035);
+}
+
+.fish-buyer-section-card > .card-body {
+  padding: 15px;
+}
+
+.fish-buyer-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.fish-buyer-section-heading h2 {
+  margin: 0 0 3px;
+  color: #263f50;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.fish-buyer-section-heading p {
+  margin: 0;
+  color: #83919d;
+  font-size: 10px;
+}
+
+.fish-buyer-view-all,
+.fish-buyer-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  color: #267c70;
+  font-size: 10px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fish-buyer-view-all:hover,
+.fish-buyer-edit-link:hover {
+  color: #12564f;
+}
+
+.fish-buyer-recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.fish-buyer-recent-order {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid #eff2f4;
+}
+
+.fish-buyer-order-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 8px;
+  color: #2874a9;
+  background: #edf5fb;
+  font-size: 12px;
+}
+
+.fish-buyer-order-summary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fish-buyer-order-summary strong {
+  overflow: hidden;
+  color: #344b5a;
+  font-size: 10px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-buyer-order-summary small {
+  overflow: hidden;
+  color: #89959e;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-buyer-order-status {
+  border-radius: 14px;
+  padding: 5px 7px;
+  font-size: 8px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.fish-buyer-home-status-pending,
+.fish-buyer-home-status-ordered {
+  color: #946719;
+  background: #fff4db;
+}
+
+.fish-buyer-home-status-dispatched,
+.fish-buyer-home-status-in-transit,
+.fish-buyer-home-status-reached {
+  color: #286d9e;
+  background: #eaf4fb;
+}
+
+.fish-buyer-home-status-delivered,
+.fish-buyer-home-status-completed {
+  color: #247858;
+  background: #e9f6f0;
+}
+
+.fish-buyer-home-status-cancelled,
+.fish-buyer-home-status-canceled,
+.fish-buyer-home-status-rejected,
+.fish-buyer-home-status-failed {
+  color: #a64c4c;
+  background: #fff0ef;
+}
+
+.fish-buyer-order-amount {
+  min-width: 72px;
+  color: #344b5a;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fish-buyer-dashboard-empty {
+  display: flex;
+  min-height: 140px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #718196;
+  font-size: 10px;
+}
+
+.fish-buyer-dashboard-empty .spinner-border {
+  width: 17px;
+  height: 17px;
+  color: #176f65;
+}
+
+.fish-buyer-no-orders {
+  flex-direction: column;
+  text-align: center;
+}
+
+.fish-buyer-no-orders > svg {
+  color: #438d7f;
+  font-size: 20px;
+}
+
+.fish-buyer-no-orders strong {
+  color: #344b5a;
+  font-size: 11px;
+}
+
+.fish-buyer-no-orders span {
+  color: #83919d;
+}
+
+.fish-buyer-no-orders .btn {
+  margin-top: 3px;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fish-buyer-profile-card {
+  height: auto;
+}
+
+.fish-buyer-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #e8efed;
+  border-radius: 9px;
+  background: #f8fbfa;
+}
+
+.fish-buyer-avatar {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #176f65;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fish-buyer-profile-identity > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fish-buyer-profile-identity strong {
+  overflow: hidden;
+  color: #2c4553;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.fish-buyer-profile-identity small {
+  color: #788b91;
+  font-size: 9px;
+}
+
+.fish-buyer-profile-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.fish-buyer-profile-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 1px;
+  border-top: 1px solid #eff2f3;
+}
+
+.fish-buyer-profile-details small {
+  color: #87949e;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.fish-buyer-profile-details strong {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: #405663;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.fish-buyer-profile-details strong svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #478b7f;
+  font-size: 10px;
+}
+
+.fish-buyer-profile-note {
+  margin: 8px 0 0;
+  color: #8a969e;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.fish-buyer-profile-form {
+  display: grid;
+  gap: 8px;
+}
+
+.fish-buyer-profile-form .form-label {
+  margin-bottom: 3px;
+  color: #71818d;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fish-buyer-profile-form .form-control {
+  min-height: 33px;
+  border-color: #dfe7e9;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #344b5a;
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.fish-buyer-profile-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.fish-buyer-profile-actions .btn {
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fish-buyer-market-card {
+  margin-top: 12px;
+  border: 1px solid #dfece7;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(202, 238, 222, 0.55), transparent 35%),
+    #f7fbf9;
+}
+
+.fish-buyer-market-card .card-body {
+  display: grid;
+  grid-template-columns: 33px minmax(0, 1fr);
+  gap: 9px;
+  padding: 13px;
+}
+
+.fish-buyer-market-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  color: #176f65;
+  background: #e1f2eb;
+  font-size: 13px;
+}
+
+.fish-buyer-market-card h2 {
+  margin: 1px 0 4px;
+  color: #2c4b4a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.fish-buyer-market-card p {
+  margin: 0;
+  color: #748985;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.fish-buyer-market-card .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+  .fish-buyer-home-content {
+    padding: 20px 17px 30px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fish-buyer-home-content {
+    padding: 15px 10px 24px !important;
+  }
+
+  .fish-buyer-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .fish-buyer-welcome h1 {
+    font-size: 20px;
+  }
+
+  .fish-buyer-welcome p {
+    font-size: 10px;
+  }
+
+  .fish-buyer-stat-card .card-body {
+    min-height: 66px;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .fish-buyer-stat-icon {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+    font-size: 11px;
+  }
+
+  .fish-buyer-stat-card small {
+    font-size: 8px;
+  }
+
+  .fish-buyer-stat-card strong {
+    font-size: 15px;
+  }
+
+  .fish-buyer-stat-card a,
+  .fish-buyer-stat-card button {
+    display: none;
+  }
+
+  .fish-buyer-section-card > .card-body {
+    padding: 12px;
+  }
+
+  .fish-buyer-recent-order {
+    grid-template-columns: 29px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .fish-buyer-order-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fish-buyer-order-amount {
+    grid-column: 2 / -1;
+    min-width: 0;
+    margin-top: -6px;
+    text-align: left;
+  }
+
+  .fish-buyer-order-status {
+    justify-self: end;
+  }
+
+  .fish-buyer-market-card .card-body {
+    padding: 12px;
+  }
+}

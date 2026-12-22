@@ -26,6 +26,7 @@ import DeliveryHeader from "./DeliveryHeader";
 import DeliveryLeftNav from "./DeliveryLeftNav";
 import "./FishBuyerDelivery.css";
 
+const CUSTOMER_ORDERS_URL = "customer-orders/";
 const ASSIGNED_CUSTOMER_ORDERS_URL = "delivery/assigned-customer-orders/";
 
 const STATUS_OPTIONS = [
@@ -114,7 +115,7 @@ export default function FishBuyerDelivery() {
     setError("");
 
     try {
-      const response = await apiClient.get(ASSIGNED_CUSTOMER_ORDERS_URL, {
+      const response = await apiClient.get(CUSTOMER_ORDERS_URL, {
         headers: { Accept: "application/json" },
       });
       if (response.data?.status === false) {
@@ -123,13 +124,13 @@ export default function FishBuyerDelivery() {
         );
       }
 
-      const assignedOrders = getOrders(response).filter(
+      const customerOrders = getOrders(response).filter(
         (order) => order?.order_id,
       );
-      setOrders(assignedOrders);
+      setOrders(customerOrders);
       setStatusDrafts(
         Object.fromEntries(
-          assignedOrders.map((order) => [
+          customerOrders.map((order) => [
             order.order_id,
             String(order.delivery_status || "pending").toLowerCase(),
           ]),
@@ -179,7 +180,10 @@ export default function FishBuyerDelivery() {
 
   const summary = useMemo(
     () => ({
-      assigned: orders.length,
+      totalOrders: orders.length,
+      withDriver: orders.filter(
+        (order) => String(order.driver_id || "").trim().length > 0,
+      ).length,
       inProgress: orders.filter((order) =>
         ["dispatched", "in_transit", "reached"].includes(
           String(order.delivery_status || "").toLowerCase(),
@@ -189,10 +193,6 @@ export default function FishBuyerDelivery() {
         (order) =>
           String(order.delivery_status || "").toLowerCase() === "delivered",
       ).length,
-      value: orders.reduce(
-        (total, order) => total + (Number(order.total_amount) || 0),
-        0,
-      ),
     }),
     [orders],
   );
@@ -204,6 +204,7 @@ export default function FishBuyerDelivery() {
     const currentStatus = String(order.delivery_status || "pending").toLowerCase();
     if (
       !order.order_id ||
+      !String(order.driver_id || "").trim() ||
       nextStatus === currentStatus ||
       currentStatus === "delivered"
     ) {
@@ -299,8 +300,8 @@ export default function FishBuyerDelivery() {
                     <FaBoxOpen />
                   </span>
                   <span className="fb-delivery-stat-copy">
-                    <small>Assigned orders</small>
-                    <strong>{summary.assigned}</strong>
+                    <small>Marketplace orders</small>
+                    <strong>{summary.totalOrders}</strong>
                   </span>
                 </Card.Body>
               </Card>
@@ -309,6 +310,19 @@ export default function FishBuyerDelivery() {
               <Card className="fb-delivery-stat">
                 <Card.Body>
                   <span className="fb-delivery-stat-icon orange">
+                    <FaTruck />
+                  </span>
+                  <span className="fb-delivery-stat-copy">
+                    <small>Assigned to a driver</small>
+                    <strong>{summary.withDriver}</strong>
+                  </span>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col xs={6} xl={3}>
+              <Card className="fb-delivery-stat">
+                <Card.Body>
+                  <span className="fb-delivery-stat-icon green">
                     <FaTruck />
                   </span>
                   <span className="fb-delivery-stat-copy">
@@ -321,23 +335,12 @@ export default function FishBuyerDelivery() {
             <Col xs={6} xl={3}>
               <Card className="fb-delivery-stat">
                 <Card.Body>
-                  <span className="fb-delivery-stat-icon green">
+                  <span className="fb-delivery-stat-icon purple">
                     <FaCheckCircle />
                   </span>
                   <span className="fb-delivery-stat-copy">
                     <small>Delivered</small>
                     <strong>{summary.delivered}</strong>
-                  </span>
-                </Card.Body>
-              </Card>
-            </Col>
-            <Col xs={6} xl={3}>
-              <Card className="fb-delivery-stat">
-                <Card.Body>
-                  <span className="fb-delivery-stat-icon purple">₹</span>
-                  <span className="fb-delivery-stat-copy">
-                    <small>Assigned order value</small>
-                    <strong>{amount(summary.value)}</strong>
                   </span>
                 </Card.Body>
               </Card>
@@ -348,10 +351,10 @@ export default function FishBuyerDelivery() {
             <Card.Body>
               <div className="fb-delivery-toolbar">
                 <div>
-                  <h2>Orders assigned to delivery partners</h2>
+                  <h2>Marketplace orders</h2>
                   <p>
-                    Only orders with an assigned driver are shown. Update
-                    delivery status as the order progresses.
+                    Review customer orders. Delivery status can be updated
+                    after a driver has been assigned.
                   </p>
                 </div>
                 <div className="fb-delivery-filters">
@@ -384,9 +387,9 @@ export default function FishBuyerDelivery() {
               ) : filteredOrders.length === 0 ? (
                 <div className="fb-delivery-state fb-delivery-empty">
                   <FaTruck />
-                  <h3>No assigned market orders</h3>
+                  <h3>No marketplace orders found</h3>
                   <p>
-                    Orders assigned to a delivery partner will appear here.
+                    Customer orders will appear here when available.
                   </p>
                 </div>
               ) : (
@@ -398,6 +401,8 @@ export default function FishBuyerDelivery() {
                     const selectedStatus =
                       statusDrafts[order.order_id] ?? orderStatus;
                     const delivered = orderStatus === "delivered";
+                    const hasDriver =
+                      String(order.driver_id || "").trim().length > 0;
                     const saving = savingOrder === order.order_id;
                     const items = Array.isArray(order.order_items)
                       ? order.order_items
@@ -504,6 +509,10 @@ export default function FishBuyerDelivery() {
                               <span className="fb-delivery-complete">
                                 <FaCheckCircle aria-hidden="true" />
                                 Delivery complete
+                              </span>
+                            ) : !hasDriver ? (
+                              <span className="fb-delivery-unassigned">
+                                Awaiting delivery partner assignment
                               </span>
                             ) : (
                               <>
