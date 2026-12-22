@@ -53,6 +53,8 @@ import HomeDetails from "./admin_login/fish_listing/HomeDetails";
 import FishPrices from "./admin_login/fish_listing/FishPrices";
 import VehicleRegistration from "./admin_login/fish_listing/VehicleRegistration";
 import DeliveryOrders from "./components/delivery_login/DeliveryOrders";
+import FishBuyerDelivery from "./components/delivery_login/FishBuyerDelivery";
+import InventoryMarketOrders from "./Inventory_manager/InventoryMarketOrders";
 
 
 function App() {
@@ -104,7 +106,9 @@ function AppContent() {
     "/HomeDetails",
     "/FishPrices",
     "/VehicleRegistration",
-    "/DeliveryOrders"
+    "/DeliveryOrders",
+    "/FishBuyerDelivery",
+    "/InventoryMarketOrders"
   ]);
 
 
@@ -134,7 +138,9 @@ function AppContent() {
     "/HomeDetails",
     "/FishPrices",
     "/VehicleRegistration",
-    "/DeliveryOrders"
+    "/DeliveryOrders",
+    "/FishBuyerDelivery",
+    "/InventoryMarketOrders"
   ]);
 
 
@@ -178,6 +184,8 @@ function AppContent() {
         <Route path="/FishPrices" element={<FishPrices />} />
         <Route path="/VehicleRegistration" element={<VehicleRegistration />} />
         <Route path="/DeliveryOrders" element={<DeliveryOrders />} />
+        <Route path="/FishBuyerDelivery" element={<FishBuyerDelivery />} />
+        <Route path="/InventoryMarketOrders" element={<InventoryMarketOrders />} />
         
         {/* Dashboard Routes */}
         <Route path="/app" element={<DashboardLayout />}>

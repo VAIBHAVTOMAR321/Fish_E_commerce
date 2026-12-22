@@ -82,6 +82,12 @@ const menuItems = [
       path: "/InventoryOrders",
       active: true,
     },
+    {
+      icon: <PackageCheck />,
+      label: "Inventory Market Orders",
+      path: "/InventoryMarketOrders",
+      active: true,
+    },
     
 
 
