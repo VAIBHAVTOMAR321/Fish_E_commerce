@@ -11,6 +11,7 @@ import {
   FaBars,
   FaSignOutAlt,
   FaShoppingBasket,
+  FaUserCircle,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
@@ -20,14 +21,13 @@ const getStoredBasketCount = () => {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return 0;
-    return parsed.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+    return Array.isArray(parsed) ? parsed.length : 0;
   } catch {
     return 0;
   }
 };
 
-function FishBuyerHeader({ toggleSidebar, basketCount }) {
+function FishBuyerHeader({ toggleSidebar, basketCount, onOpenBasket }) {
   const navigate = useNavigate();
   const [storedCount, setStoredCount] = useState(getStoredBasketCount);
 
@@ -47,6 +47,14 @@ function FishBuyerHeader({ toggleSidebar, basketCount }) {
 
   const displayCount =
     typeof basketCount === "number" ? basketCount : storedCount;
+
+  const handleBasketClick = () => {
+    if (typeof onOpenBasket === "function") {
+      onOpenBasket();
+    } else {
+      navigate("/cart");
+    }
+  };
 
   const handleLogout = () => {
     navigate("/", { replace: true });
@@ -77,7 +85,7 @@ function FishBuyerHeader({ toggleSidebar, basketCount }) {
                 variant="outline-light"
                 size="sm"
                 className="d-flex align-items-center gap-2 position-relative"
-                onClick={() => navigate("/cart")}
+                onClick={handleBasketClick}
               >
                 <FaShoppingBasket />
                 <span className="d-none d-sm-inline">Basket</span>
@@ -87,7 +95,8 @@ function FishBuyerHeader({ toggleSidebar, basketCount }) {
               </Button>
 
               <Dropdown align="end">
-                <Dropdown.Toggle variant="light" className="user-profile-btn">
+                <Dropdown.Toggle variant="light" size="sm" className="user-profile-btn">
+                  <FaUserCircle className="me-1" />
                   <span className="user-name d-none d-md-inline">Fish Buyer</span>
                 </Dropdown.Toggle>
                 <Dropdown.Menu>

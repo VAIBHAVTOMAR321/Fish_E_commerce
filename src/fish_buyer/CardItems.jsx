@@ -3,10 +3,13 @@ import { Modal, Button, Table, Alert, Form, Spinner, Badge } from "react-bootstr
 import { apiClient } from "../api";
 import { useAuth } from "../auth_contax/AuthContax";
 
-const CART_ENDPOINT = "customer-cart/";
-const ORDERS_ENDPOINT = "customer-orders/";
+const CUSTOMER_CART_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/customer-cart/";
 
-const unwrapList = (payload) => {
+const CUSTOMER_ORDERS_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/customer-orders/";
+
+const unwrapCartData = (payload) => {
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
   if (Array.isArray(payload?.data?.results)) return payload.data.results;
   if (Array.isArray(payload?.data)) return payload.data;
@@ -39,48 +42,65 @@ function CardItems({
   const [success, setSuccess] = useState("");
   const [placedOrder, setPlacedOrder] = useState(null);
 
-  const authConfig = useCallback(
-    (extra = {}) => ({
-      withCredentials: true,
-      headers: {
-        Accept: "application/json",
-        ...extra,
-      },
-    }),
-    []
+  const getAuthConfig = useCallback(
+    (extraHeaders = {}) => {
+      const token =
+        user?.access ||
+        user?.token ||
+        user?.auth_token ||
+        user?.data?.access ||
+        user?.data?.token ||
+        (apiClient?.defaults?.headers?.common?.Authorization
+          ? String(apiClient.defaults.headers.common.Authorization).replace(/^Bearer\s+/i, "")
+          : null);
+
+      return {
+        withCredentials: true,
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...extraHeaders,
+        },
+      };
+    },
+    [user]
   );
 
-  const fetchCart = useCallback(async () => {
+  const fetchCartItems = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await apiClient.get(CART_ENDPOINT, authConfig());
-      const list = unwrapList(response?.data);
+      const response = await apiClient.get(CUSTOMER_CART_URL, getAuthConfig());
+      const resData = response?.data ?? null;
+      if (resData?.status === false) {
+        throw new Error(resData?.message || "Failed to fetch customer cart.");
+      }
+      const list = unwrapCartData(resData);
       setItems(list);
       onCartChange(list);
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
-        "Failed to load customer cart.";
-      setError(msg);
+        "Failed to load cart items.";
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setLoading(false);
     }
-  }, [authConfig, onCartChange]);
+  }, [getAuthConfig, onCartChange]);
 
   useEffect(() => {
     if (show) {
       setError("");
       setSuccess("");
-      setPlacedOrder(null);
       setSelectedIds([]);
       if (user?.delivery_address) setDeliveryAddress(user.delivery_address);
       if (user?.district) setDistrict(user.district);
-      fetchCart();
+      fetchCartItems();
     }
-  }, [show, fetchCart, user]);
+  }, [show, fetchCartItems, user]);
 
   useEffect(() => {
     if (Array.isArray(cartItems)) {
@@ -107,8 +127,8 @@ function CardItems({
         unit_price: Number(item.unit_price || 0).toFixed(2),
       };
 
-      await apiClient.delete(CART_ENDPOINT, {
-        ...authConfig({ "Content-Type": "application/json" }),
+      await apiClient.delete(CUSTOMER_CART_URL, {
+        ...getAuthConfig({ "Content-Type": "application/json" }),
         data: payload,
       });
 
@@ -116,14 +136,15 @@ function CardItems({
       setItems(remaining);
       setSelectedIds((prev) => prev.filter((id) => id !== item.id));
       onCartChange(remaining);
-      setSuccess(`Removed ${item.fish_name} from basket.`);
+      setSuccess(`Removed ${item.fish_name} from cart.`);
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
         "Failed to delete item from cart.";
-      setError(msg);
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setDeletingId(null);
     }
@@ -135,8 +156,8 @@ function CardItems({
     setSuccess("");
     setBulkDeleting(true);
     try {
-      await apiClient.delete(CART_ENDPOINT, {
-        ...authConfig({ "Content-Type": "application/json" }),
+      await apiClient.delete(CUSTOMER_CART_URL, {
+        ...getAuthConfig({ "Content-Type": "application/json" }),
         data: { cart_ids: selectedIds },
       });
 
@@ -144,14 +165,15 @@ function CardItems({
       setItems(remaining);
       setSelectedIds([]);
       onCartChange(remaining);
-      setSuccess("Selected basket items removed.");
+      setSuccess("Selected cart items deleted.");
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
-        "Failed to delete selected items.";
-      setError(msg);
+        "Failed to delete selected cart items.";
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setBulkDeleting(false);
     }
@@ -171,12 +193,12 @@ function CardItems({
     setPlacingOrder(true);
     try {
       const response = await apiClient.post(
-        ORDERS_ENDPOINT,
+        CUSTOMER_ORDERS_URL,
         {
           delivery_address: deliveryAddress.trim(),
           district: district.trim(),
         },
-        authConfig({ "Content-Type": "application/json" })
+        getAuthConfig({ "Content-Type": "application/json" })
       );
 
       const resData = response?.data ?? null;
@@ -184,20 +206,21 @@ function CardItems({
         throw new Error(resData?.message || "Failed to place order.");
       }
 
-      const orderInfo = resData?.data || resData;
-      setPlacedOrder(orderInfo);
+      const orderData = resData?.data || resData;
+      setPlacedOrder(orderData);
       setSuccess(resData?.message || "Order placed successfully");
       setItems([]);
       setSelectedIds([]);
       onCartChange([]);
-      onOrderSuccess(orderInfo);
+      onOrderSuccess(orderData);
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
-        "Unable to place order.";
-      setError(msg);
+        "Failed to place order.";
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setPlacingOrder(false);
     }
@@ -239,12 +262,22 @@ function CardItems({
             </div>
             <div>
               <strong>Status:</strong> {placedOrder.order_status || "Pending"} ·{" "}
-              <strong>Total:</strong> ₹{placedOrder.total_amount}
+              <strong>Total Amount:</strong> ₹{placedOrder.total_amount}
             </div>
             <div>
-              <strong>Delivery:</strong> {placedOrder.delivery_address} (
+              <strong>Delivery Address:</strong> {placedOrder.delivery_address} (
               {placedOrder.district})
             </div>
+            {Array.isArray(placedOrder.order_items) && placedOrder.order_items.length > 0 && (
+              <ul className="mb-0 mt-2">
+                {placedOrder.order_items.map((oi) => (
+                  <li key={oi.id || `${oi.fish_name}-${oi.order}`}>
+                    {oi.fish_name} ({oi.fish_type}) — {oi.quantity_kg} kg @ ₹{oi.unit_price}/kg = ₹
+                    {oi.total_amount}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Alert>
         )}
 
@@ -255,7 +288,9 @@ function CardItems({
           </div>
         ) : items.length === 0 ? (
           <div className="text-center py-4 text-muted">
-            Your basket is currently empty.
+            {placedOrder
+              ? "Your order has been placed and your basket is now clear."
+              : "No items in your basket."}
           </div>
         ) : (
           <>
@@ -271,7 +306,7 @@ function CardItems({
                   onClick={handleDeleteSelected}
                 >
                   {bulkDeleting
-                    ? "Removing..."
+                    ? "Deleting..."
                     : `Delete Selected (${selectedIds.length})`}
                 </Button>
               )}

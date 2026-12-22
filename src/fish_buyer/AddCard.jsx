@@ -8,11 +8,16 @@ import CardItems from "./CardItems";
 import "../assets/css/adminleftnav.css";
 import "../assets/css/fishDashboard.css";
 
-const FISH_LISTINGS_API_URL = "fish-listings/";
-const CUSTOMER_CART_API_URL = "customer-cart/";
+const FISH_LISTINGS_API_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/fish-listings/";
+
+const CUSTOMER_CART_API_URL =
+  "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend/api/customer-cart/";
 
 const BACKEND_MEDIA_BASE =
   "https://mahadevaaya.com/fisheriesecommerce/fisheriesecommerce_bakend";
+
+const CART_STORAGE_KEY = "fish_buyer_cart";
 
 const resolveImageUrl = (fishImage) => {
   if (!fishImage || typeof fishImage !== "string") return "";
@@ -48,6 +53,41 @@ const AddCard = () => {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const syncCartState = useCallback((nextItems) => {
+    const safeList = Array.isArray(nextItems) ? nextItems : [];
+    setCartItems(safeList);
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeList));
+      window.dispatchEvent(new Event("fishBuyerCartUpdated"));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const getAuthConfig = useCallback(
+    (extraHeaders = {}) => {
+      const token =
+        user?.access ||
+        user?.token ||
+        user?.auth_token ||
+        user?.data?.access ||
+        user?.data?.token ||
+        (apiClient?.defaults?.headers?.common?.Authorization
+          ? String(apiClient.defaults.headers.common.Authorization).replace(/^Bearer\s+/i, "")
+          : null);
+
+      return {
+        withCredentials: true,
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...extraHeaders,
+        },
+      };
+    },
+    [user]
+  );
+
   useEffect(() => {
     const checkDevice = () => {
       const width = window.innerWidth;
@@ -66,10 +106,10 @@ const AddCard = () => {
     setIsLoading(true);
     setError("");
     try {
-      const response = await apiClient.get(FISH_LISTINGS_API_URL, {
-        withCredentials: true,
-        headers: { Accept: "application/json" },
-      });
+      const response = await apiClient.get(
+        FISH_LISTINGS_API_URL,
+        getAuthConfig()
+      );
 
       const data = response?.data ?? null;
       if (data?.status === false) {
@@ -90,28 +130,29 @@ const AddCard = () => {
         return next;
       });
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
         "Unable to fetch fish listings.";
-      setError(msg);
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [getAuthConfig]);
 
   const fetchCustomerCart = useCallback(async () => {
     try {
-      const response = await apiClient.get(CUSTOMER_CART_API_URL, {
-        withCredentials: true,
-        headers: { Accept: "application/json" },
-      });
-      setCartItems(unwrapList(response?.data));
+      const response = await apiClient.get(
+        CUSTOMER_CART_API_URL,
+        getAuthConfig()
+      );
+      syncCartState(unwrapList(response?.data));
     } catch {
-      // Handled when opening basket modal or adding items
+      // Keep local/empty cart until opened or added
     }
-  }, []);
+  }, [getAuthConfig, syncCartState]);
 
   useEffect(() => {
     fetchFishListings();
@@ -150,17 +191,15 @@ const AddCard = () => {
 
     setAddingId(item.id);
     try {
-      const response = await apiClient.post(CUSTOMER_CART_API_URL, payload, {
-        withCredentials: true,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      });
+      const response = await apiClient.post(
+        CUSTOMER_CART_API_URL,
+        payload,
+        getAuthConfig({ "Content-Type": "application/json" })
+      );
 
       const created = response?.data?.data || response?.data;
       if (created && created.id) {
-        setCartItems((prev) => [...prev, created]);
+        syncCartState([...cartItems, created]);
       } else {
         await fetchCustomerCart();
       }
@@ -169,12 +208,13 @@ const AddCard = () => {
         `Added ${payload.quantity_kg} kg of ${item.fish_name} to cart.`
       );
     } catch (err) {
+      const statusCode = err?.response?.status;
       const msg =
         err?.response?.data?.message ||
         err?.response?.data?.detail ||
         err?.message ||
         "Unable to add item to customer cart.";
-      setError(msg);
+      setError(statusCode ? `(${statusCode}) ${msg}` : msg);
     } finally {
       setAddingId(null);
     }
@@ -431,7 +471,7 @@ const AddCard = () => {
         show={showBasketModal}
         onClose={() => setShowBasketModal(false)}
         cartItems={cartItems}
-        onCartChange={setCartItems}
+        onCartChange={syncCartState}
         onOrderSuccess={() => {
           fetchFishListings();
         }}
