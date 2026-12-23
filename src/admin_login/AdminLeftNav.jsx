@@ -11,6 +11,8 @@ import {
   FaBoxes,
   FaHome,
   FaRupeeSign,
+  FaShoppingCart,
+  FaTruck,
 } from "react-icons/fa";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../assets/css/adminleftnav.css";
@@ -82,6 +84,18 @@ const AdminLeftNav = ({
       path: "/VehicleRegistration",
       active: true,
     },
+      {
+        icon: <FaShoppingCart />,
+        label: "My Orders",
+        path: "/AdminInventoryOrderHistory",
+        active: true,
+      },
+      {
+        icon: <FaTruck />,
+        label: "Market Orders",
+        path: "/AdminMarketOrderHistory",
+        active: true,
+      },
   ];
 
   return (

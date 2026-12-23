@@ -10,7 +10,7 @@ const roles = [
   { value: "", label: "Select Role" },
   // { value: "farmer", label: "Farmer & Vendor" },
   { value: "inventory", label: "Inventory Manager (Warehouse)" },
-  { value: "district-admin", label: "District Admin" },
+  // { value: "district-admin", label: "District Admin" },
   { value: "delivery", label: "Delivery" },
   { value: "admin", label: "Technical Login" },
   { value: "fish-buyer", label: "Fish Buyer" },

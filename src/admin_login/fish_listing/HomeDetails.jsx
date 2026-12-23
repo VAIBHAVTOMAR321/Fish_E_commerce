@@ -9,7 +9,7 @@ import AdminHeader from "../AdminHeader";
 import AdminTableToolbar from "../AdminTableToolbar";
 import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
-import { apiClient } from "../../api";
+import { apiClient, apiGet } from "../../api";
 
 const HOMEPAGE_STATS_API_URL = "homepage-statistics/";
 
@@ -28,7 +28,7 @@ const HomeDetails = () => {
 
   // Homepage statistics states
   const [statisticsList, setStatisticsList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -88,7 +88,7 @@ const HomeDetails = () => {
     setError("");
 
     try {
-      const response = await apiClient.get(HOMEPAGE_STATS_API_URL, {
+      const response = await apiGet(HOMEPAGE_STATS_API_URL, {
         withCredentials: true,
       });
 

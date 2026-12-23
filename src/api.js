@@ -37,6 +37,33 @@ export const apiClient = axios.create({
   },
 });
 
+const inFlightGetRequests = new Map();
+
+export const apiGet = (url, config = {}) => {
+  if (config.signal) return apiClient.get(url, config);
+
+  const key = JSON.stringify([
+    url,
+    config.params || null,
+    config.headers || null,
+    config.withCredentials ?? apiClient.defaults.withCredentials,
+    config.headers?.Authorization ||
+      getCookie("access_token") ||
+      getCookie("access") ||
+      sessionAccessToken,
+  ]);
+  const existingRequest = inFlightGetRequests.get(key);
+  if (existingRequest) return existingRequest;
+
+  const request = apiClient.get(url, config).finally(() => {
+    if (inFlightGetRequests.get(key) === request) {
+      inFlightGetRequests.delete(key);
+    }
+  });
+  inFlightGetRequests.set(key, request);
+  return request;
+};
+
 let refreshRequest = null;
 
 export const refreshSession = () => {

@@ -10,7 +10,7 @@ import AdminTableToolbar from "../AdminTableToolbar";
 import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
-import { apiClient } from "../../api";
+import { apiClient, apiGet } from "../../api";
 
 const FISH_API_URL = "fish-listings/";
 const FISH_MEDIA_BASE_URL =
@@ -74,7 +74,7 @@ const AddFishListing = () => {
 
   // Fish listing states
   const [fishListings, setFishListings] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -161,7 +161,7 @@ const AddFishListing = () => {
     setError("");
 
     try {
-      const response = await apiClient.get(FISH_API_URL, {
+      const response = await apiGet(FISH_API_URL, {
         withCredentials: true,
       });
       const responseData = response.data;

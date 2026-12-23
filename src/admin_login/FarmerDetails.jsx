@@ -9,7 +9,7 @@ import AdminLeftNav from "./AdminLeftNav";
 import AdminTableToolbar from "./AdminTableToolbar";
 import AdminTableFooterCount from "./AdminTableFooterCount";
 import DetailsModal from "../components/Modal/DetailsModal";
-import { apiClient } from "../api";
+import { apiGet } from "../api";
 
 // Date formatting
 const formatDate = (value) => {
@@ -33,7 +33,7 @@ const FarmerDetails = () => {
 
   // Farmer API states
   const [farmers, setFarmers] = useState([]);
-  const [farmersLoading, setFarmersLoading] = useState(false);
+  const [farmersLoading, setFarmersLoading] = useState(true);
   const [farmersError, setFarmersError] = useState("");
   const [viewFarmer, setViewFarmer] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -89,7 +89,7 @@ const FarmerDetails = () => {
     setFarmersError("");
 
     try {
-      const response = await apiClient.get("fisheries/farmers/", {
+      const response = await apiGet("fisheries/farmers/", {
         withCredentials: true,
       });
 

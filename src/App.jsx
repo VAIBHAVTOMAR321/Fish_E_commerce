@@ -57,6 +57,8 @@ import FishBuyerDelivery from "./components/delivery_login/FishBuyerDelivery";
 import InventoryMarketOrders from "./Inventory_manager/InventoryMarketOrders";
 import AddCard from "./fish_buyer/AddCard";
 import FishBuyerOrders from "./fish_buyer/FishBuyerOrders";
+import AdminInventoryOrderHistory from "./admin_login/AdminInventoryOrderHistory";
+import AdminMarketOrderHistory from "./admin_login/AdminMarketOrderHistory";
 
 
 function App() {
@@ -112,6 +114,8 @@ function AppContent() {
     "/FishBuyerDelivery",
     "/InventoryMarketOrders",
     "/FishBuyerOrders",
+    "/AdminInventoryOrderHistory",
+    "/AdminMarketOrderHistory",
     "/AddCard"
   ]);
 
@@ -146,6 +150,8 @@ function AppContent() {
     "/FishBuyerDelivery",
     "/InventoryMarketOrders",
     "/FishBuyerOrders",
+    "/AdminInventoryOrderHistory",
+    "/AdminMarketOrderHistory",
     "/AddCard"
   ]);
 
@@ -193,6 +199,8 @@ function AppContent() {
         <Route path="/FishBuyerDelivery" element={<FishBuyerDelivery />} />
         <Route path="/InventoryMarketOrders" element={<InventoryMarketOrders />} />
         <Route path="/FishBuyerOrders" element={<FishBuyerOrders />} />
+        <Route path="/AdminInventoryOrderHistory" element={<AdminInventoryOrderHistory />} />
+        <Route path="/AdminMarketOrderHistory" element={<AdminMarketOrderHistory />} />
         <Route path="/AddCard" element={<AddCard />} />
         
         {/* Dashboard Routes */}

@@ -39,11 +39,6 @@ const heroSlides = [
     label: "Himalayan waters, thriving communities",
   },
   {
-    image: new URL("../assets/images/p1.jpeg", import.meta.url).href,
-    alt: "Freshwater fish",
-    label: "Responsible freshwater aquaculture",
-  },
-  {
     image: new URL("../assets/images/p9.jpeg", import.meta.url).href,
     alt: "Fishery produce",
     label: "Supporting livelihoods across Uttarakhand",

@@ -10,7 +10,7 @@ import AdminTableToolbar from "../AdminTableToolbar";
 import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
-import { apiClient } from "../../api";
+import { apiClient, apiGet } from "../../api";
 
 const FISH_PRICES_API_URL = "fish-prices/";
 
@@ -41,7 +41,7 @@ const FishPrices = () => {
   const [fishPricesList, setFishPricesList] = useState([]);
   const [totalPricesCount, setTotalPricesCount] = useState(0);
   const [fishSpeciesList, setFishSpeciesList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -113,7 +113,7 @@ const FishPrices = () => {
   // GET: Fetch Fish Species
   const fetchFishSpecies = useCallback(async () => {
     try {
-      const response = await apiClient.get(FISH_SPECIES_API_URL, {
+      const response = await apiGet(FISH_SPECIES_API_URL, {
         withCredentials: true,
       });
 
@@ -137,7 +137,7 @@ const FishPrices = () => {
     setError("");
 
     try {
-      const response = await apiClient.get(FISH_PRICES_API_URL, {
+      const response = await apiGet(FISH_PRICES_API_URL, {
         withCredentials: true,
       });
 

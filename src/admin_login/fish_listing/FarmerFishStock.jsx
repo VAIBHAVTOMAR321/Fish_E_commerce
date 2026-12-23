@@ -11,6 +11,7 @@ import AdminTableFooterCount from "../AdminTableFooterCount";
 import Modal from "../../components/Modal/Modal";
 import DetailsModal from "../../components/Modal/DetailsModal";
 import { useAuth } from "../../auth_contax/AuthContax.jsx";
+import { apiGet } from "../../api";
 
 const FARMER_FISH_STOCK_API_URL = "farmers-fish-stock/";
 
@@ -34,7 +35,7 @@ const FarmerFishStock = () => {
   // Flattened fish stock rows + farmer list for reference
   const [fishStockList, setFishStockList] = useState([]);
   const [farmersList, setFarmersList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -125,7 +126,7 @@ const FarmerFishStock = () => {
     setError("");
 
     try {
-      const response = await apiClient.get(FARMER_FISH_STOCK_API_URL, {
+      const response = await apiGet(FARMER_FISH_STOCK_API_URL, {
         withCredentials: true,
       });
 
