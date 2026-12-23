@@ -112,9 +112,9 @@ export default function Navbar({ onRegister, cartCount = 0 }) {
               <button className="nav-login" type="button" onClick={() => openLogin("farmer")}>
                 Dashboard
               </button>
-              <Link className="nav-cart" to="/cart" onClick={closeMenu} aria-label={`Shopping cart, ${cartCount} kilograms`}>
+              {/* <Link className="nav-cart" to="/cart" onClick={closeMenu} aria-label={`Shopping cart, ${cartCount} kilograms`}>
                 <ShoppingCart size={16} /> Basket {cartCount ? <span>{cartCount} kg</span> : ""}
-              </Link>
+              </Link> */}
             </div>
           </nav>
         </div>
