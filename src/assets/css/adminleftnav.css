@@ -225,7 +225,7 @@
 .role-sidebar-admin .nav-item { min-height: 44px; }
 .role-sidebar-admin .submenu-item { min-height: 38px; }
 .sidebar-closed .role-logo-text { display: none; }
-.role-header .dropdown-toggle::after { color: rgba(255,255,255,.8); }
+.role-header .dropdown-toggle::after { color: #000 !important} ;
 
 
 /* Main Content */

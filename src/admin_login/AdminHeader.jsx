@@ -47,7 +47,7 @@ const handleLogout = () => {
 
           <Col>
             <h1 className="role-header-title">{roleLabel} Dashboard</h1>
-            <span className="role-header-subtitle">Department of Fisheries</span>
+      
           </Col>
           <Col xs="auto">
             <div className="header-actions">
