@@ -358,7 +358,7 @@ const FishBuyerDashBoard = () => {
           basketCount={summary.basketItems}
           onOpenBasket={() => setShowBasket(true)}
         />
-        <Container fluid className="dashboard-body dashboard-main-container fish-buyer-home-content">
+        <div className="dashboard-body dashboard-main-container fish-buyer-home-content">
           <div className="fish-buyer-welcome">
             <div>
               <span className="fish-buyer-eyebrow">BUYER OVERVIEW</span>
@@ -714,7 +714,7 @@ const FishBuyerDashBoard = () => {
               </Card>
             </Col>
           </Row>
-        </Container>
+        </div>
       </div>
 
       <CardItems

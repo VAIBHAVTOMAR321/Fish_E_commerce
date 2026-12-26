@@ -241,8 +241,7 @@ const AddCard = () => {
           onOpenBasket={() => setShowBasketModal(true)}
         />
 
-        <Container
-          fluid
+        <div
           className="dashboard-body dashboard-main-container buyer-dashboard fish-listings-page"
         >
           <div className="buyer-dashboard-header fish-listings-header">
@@ -455,7 +454,7 @@ const AddCard = () => {
               })}
             </Row>
           )}
-        </Container>
+        </div>
       </div>
 
       <CardItems

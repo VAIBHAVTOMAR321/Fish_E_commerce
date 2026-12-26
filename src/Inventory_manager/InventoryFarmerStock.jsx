@@ -289,8 +289,8 @@ export default function InventoryFarmerStock() {
       />
       <div className="main-content">
         <InVentoryHeader toggleSidebar={toggleSidebar} />
-        <Container
-          fluid
+        <div
+          
           className="dashboard-body dashboard-main-container ifs-content"
         >
           {!selected ? (
@@ -746,7 +746,7 @@ export default function InventoryFarmerStock() {
               </div>
             </>
           )}
-        </Container>
+        </div>
       </div>
     </div>
   );

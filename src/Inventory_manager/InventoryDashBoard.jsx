@@ -260,8 +260,8 @@ const InventoryDashBoard = () => {
       />
       <div className="main-content">
         <InVentoryHeader toggleSidebar={toggleSidebar} />
-        <Container
-          fluid
+        <div
+          
           className="dashboard-body dashboard-main-container idb-content"
         >
           <div className="idb-heading">
@@ -661,7 +661,7 @@ const InventoryDashBoard = () => {
               </div>
             </>
           )}
-        </Container>
+        </div>
       </div>
     </div>
   );

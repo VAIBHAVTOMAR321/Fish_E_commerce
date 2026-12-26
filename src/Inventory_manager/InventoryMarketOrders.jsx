@@ -276,7 +276,7 @@ export default function InventoryMarketOrders() {
       />
       <div className="main-content">
         <InVentoryHeader toggleSidebar={toggleSidebar} />
-        <Container fluid className="dashboard-body dashboard-main-container mo-content">
+        <div fluid className="dashboard-body dashboard-main-container mo-content">
           <div className="mo-hero">
             <div>
               <span className="mo-eyebrow">FISHERIES E-COMMERCE · FULFILMENT</span>
@@ -413,7 +413,7 @@ export default function InventoryMarketOrders() {
               </div>
             )}
           </section>
-        </Container>
+        </div>
       </div>
 
       <Modal

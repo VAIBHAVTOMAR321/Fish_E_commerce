@@ -242,7 +242,7 @@ export default function FishBuyerOrders() {
       />
       <div className="main-content">
         <FishBuyerHeader toggleSidebar={toggleSidebar} />
-        <Container fluid className="dashboard-body dashboard-main-container buyer-orders-page">
+        <div className="dashboard-body dashboard-main-container buyer-orders-page">
           <div className="buyer-orders-heading">
             <div>
               <span className="buyer-orders-eyebrow">YOUR PURCHASES</span>
@@ -541,7 +541,7 @@ export default function FishBuyerOrders() {
               )}
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
     </div>
   );

@@ -463,7 +463,7 @@ export default function InventoryOrders() {
       />
       <div className="main-content">
         <InVentoryHeader toggleSidebar={toggleSidebar} />
-        <Container
+        <div
           fluid
           className="dashboard-body dashboard-main-container io-content"
         >
@@ -737,7 +737,7 @@ export default function InventoryOrders() {
               </div>
             </Card.Body>
           </Card>
-        </Container>
+        </div>
       </div>
       <Modal
         show={!!placedGroup}

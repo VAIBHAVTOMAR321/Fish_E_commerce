@@ -171,7 +171,7 @@ export default function InventoryFarmers() {
       <div className="main-content">
         <InVentoryHeader toggleSidebar={toggleSidebar} />
 
-        <Container fluid className="dashboard-body dashboard-main-container inv-farmers-content">
+        <div className="dashboard-body dashboard-main-container inv-farmers-content">
           {!selectedFarmer ? (
             <>
               <div className="inv-farmers-heading">
@@ -399,7 +399,7 @@ export default function InventoryFarmers() {
               </Row>
             </>
           )}
-        </Container>
+        </div>
       </div>
     </div>
   );
